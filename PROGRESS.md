@@ -1,4 +1,6 @@
-# Farm2Market — Phase 1 demand prediction
+# Farm2Market progress
+
+## Phase 1 — Demand prediction
 
 ## Completed
 
@@ -28,8 +30,7 @@
 
 ## Example prediction input
 
-Use an actual market label from the dataset in place of this illustrative
-name. The prediction input omits the training target.
+The prediction input uses the agreed market name and omits the training target.
 
 ```json
 {
@@ -52,13 +53,49 @@ Git ignores Joblib files inside and outside ml/models.
 From the repository root in PowerShell, run
 `.\.venv\Scripts\python.exe -I -m pytest -o pythonpath=. -q tests`.
 
+## Phase 2 — Flask REST API
+
+- Preserved GET /api/health. Added GET /api/crops and GET /api/markets
+  with an optional district filter for markets.
+- Added GET /api/model/status and POST /api/predict. The shared loader
+  distinguishes missing and unreadable models. No automatic training or
+  fallback prediction occurs.
+- Separated Blueprint routes from services, reused ML validation and
+  restricted CORS to local Vite origins on port 5173.
+- See [the data contract](docs/data_contract.md) for example requests,
+  responses and finalized catalogue requirements.
+- Final compatibility review passed all 61 tests in 4.38 seconds with no
+  warnings (32 existing health and ML tests plus 29 API cases).
+  Temporary catalogues and a temporary fitted pipeline were used.
+  Flask listed all five API routes.
+
+Run from the repository root in PowerShell, using separate terminals.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app backend.app run
+.\.venv\Scripts\python.exe -I -m pytest -o pythonpath=. -q tests
+```
+
+## Finalized Phase 2 data contract
+
+- All four JSON files contain top-level arrays of objects. The crop API
+  verifies C001 Tomato (7 days), C002 Onion (30 days) and C003 Potato
+  (21 days). Three regression cases reject mismatched shelf lives.
+- `transport.json` has 50 records with `market_id`, `cost_per_kg_per_km`
+  and `average_speed_kmph`.
+- `buyers.json` has 25 records with `buyer_id`, `buyer_name`, `buyer_type`,
+  `district`, `latitude`, `longitude`, `accepted_crop_ids`, `capacity_kg`
+  and `price_per_kg`. Allowed types are Restaurant, Wholesaler and
+  Processing Unit.
+- Capacities are daily limits in kilograms. Prices are INR per kilogram.
+  Transport rates are INR per kilogram per kilometre.
+- Phase 2 does not consume transport or buyer records. Their counts and
+  cross-file references remain to be checked when the datasets arrive.
+
 ## Pending work and dependencies
 
-- Use one shared crop and market lookup across all five files. The four
-  other schemas and canonical market names are pending in this workspace.
-  Confirm schema and date coverage when it arrives.
+- Await the five final datasets and verify actual catalogue and CSV consistency.
 - The ML team can then run `.\.venv\Scripts\python.exe -m ml.train_model`.
   Review the synthetic holdout metrics and keep `ml/models/demand.joblib`
   local. No final model or real-world accuracy estimate exists.
-- API integration is outside Phase 1. Allocation and surplus management
-  remain unchanged.
+- Frontend integration, allocation and surplus management remain separate.
