@@ -137,11 +137,54 @@ Open http://localhost:5173. Run npm.cmd ci in frontend first on a fresh checkout
   Responses were intercepted in an isolated test browser. Live integration
   with the final data and model remains pending.
 
+## Phase 4A — Dataset integration
+
+Moved the five datasets, generate_dataset.py and validate_dataset.py from
+backend/data/ to data/. Both scripts locate sibling files using __file__.
+Merged the dataset notes into [data/README.md](data/README.md). Removed
+the unused backend/scripts/generate_demand.py after checking references.
+Only data/generate_dataset.py is canonical. No datasets were regenerated.
+
+### SHA-256 verification
+
+Each digest below was measured on the working files before and after relocation.
+
+| File | SHA-256 before and after | Comparison |
+| --- | --- | --- |
+| synthetic_demand.csv | `E425D95C59B975E58E4980F1EB021C28B354EB0F8533025F9366BDACAC0C6668` | Match |
+| transport.json | `CE4B26CB44CD71FAC8EFD7A85C3EA77B98DF961E2509B1EC894436B7DA6031DA` | Match |
+| buyers.json | `265894D3E938FC90D694BD98736E67EEBF90B3BA1A5000DCFE9CF587024B9AF2` | Match |
+| crops.json | `96863D3E6758CD59BF5EFD4EEEE825A35C1A61205B7E01F36D2DC0E7A12D7787` | Match |
+| markets.json | `622938942BCE7A0ADA675F3C88D46FF76B3B33CB89954B010ED3D3428AEFC656` | Match |
+
+### Integration checks
+
+- The root validator passed 55,719 checks with zero issues. The five counts
+  were 5,000 demand rows, 3 crops, 50 markets, 50 transport records and 25 buyers.
+- ML preprocessing accepted all 5,000 rows and 11 columns. The date split
+  yields 3,976 training rows through May 24, 2025 and 1,024 holdout rows
+  starting May 25. No production training was performed.
+- Flask's test client used the default data directory. GET /api/crops,
+  /api/markets and /api/markets?district=Kolar returned 200 with 3, 50 and
+  10 records respectively. GET /api/model/status returned 200, missing,
+  available=false, RandomForestRegressor, synthetic_data=true.
+- Added tests/test_dataset_integration.py to guard default paths, filtering
+  and CSV-to-catalogue agreement. All 62 Python tests passed in 6.28 seconds.
+  Frontend lint, all 3 unit tests and the production build passed (2.05 seconds).
+
+### Limitations and Phase 4B
+
+Generated price depends on a shortage calculated from the target, creating
+potential leakage. Expected price and arrivals are user-provided assumptions
+at inference time. Demand follows simplified crop, district and seasonal
+multipliers with fresh random variation per row and no persistent individual
+market effects. There is no real-world validation. Five market-days exceed
+daily capacity for aggregate arrivals and one for aggregate demand. See the
+dataset notes for details. These findings were preserved without altering data.
+
 ## Pending work and dependencies
 
-- Await the five final datasets and verify actual catalogue and CSV consistency.
-- The ML team can then run `.\.venv\Scripts\python.exe -m ml.train_model`.
-  Review the synthetic holdout metrics and keep `ml/models/demand.joblib`
-  local. No final model or real-world accuracy estimate exists.
+- Await approval for Phase 4B. Compare Random Forest models with and without
+  price using the same chronological split before choosing a model.
 - Connect allocation, transport, surplus and buyer views once their services
-  and contracts are available. Recheck forecasts with live Flask and final data.
+  and contracts are available. Recheck forecasts with the final model.

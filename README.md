@@ -4,9 +4,8 @@ Farm2Market aims to help farmers allocate harvests across markets and reduce
 surplus. The React dashboard connects to Flask for catalogues and demand
 estimates. Final model training, allocation and surplus services are pending.
 
-**Data disclosure** — Development and testing will use synthetic data.
-No dataset has been generated yet. Future examples will represent simulated
-conditions and should not be treated as observed market outcomes.
+**Data disclosure** — The five [submitted datasets](data/README.md) are
+synthetic. Their simulation assumptions and limitations are documented there.
 
 ## Technology
 
@@ -21,7 +20,7 @@ conditions and should not be treated as observed market outcomes.
 | --- | --- |
 | backend/ | Flask app, pinned requirements, routes and services |
 | frontend/ | React dashboard, browser checks and Vite configuration |
-| data/ | Synthetic dataset documentation and future datasets |
+| data/ | Synthetic datasets, documentation, generator and validator |
 | ml/models/ | Local model artifacts, excluded from Git |
 | tests/ | Backend tests |
 | docs/ | Data contract and API examples |
