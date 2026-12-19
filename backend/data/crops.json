@@ -1,0 +1,17 @@
+[
+    {
+        "crop_id": "C001",
+        "crop_name": "Tomato",
+        "shelf_life_days": 7
+    },
+    {
+        "crop_id": "C002",
+        "crop_name": "Onion",
+        "shelf_life_days": 30
+    },
+    {
+        "crop_id": "C003",
+        "crop_name": "Potato",
+        "shelf_life_days": 21
+    }
+]

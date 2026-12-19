@@ -1,0 +1,346 @@
+[
+    {
+        "buyer_id": "B001",
+        "buyer_name": "Kolar Buyer 1",
+        "buyer_type": "Restaurant",
+        "district": "Kolar",
+        "latitude": 13.083467,
+        "longitude": 78.168115,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 4250,
+        "price_per_kg": 28.62
+    },
+    {
+        "buyer_id": "B002",
+        "buyer_name": "Kolar Buyer 2",
+        "buyer_type": "Wholesaler",
+        "district": "Kolar",
+        "latitude": 13.16289,
+        "longitude": 78.1215,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 1500,
+        "price_per_kg": 18.37
+    },
+    {
+        "buyer_id": "B003",
+        "buyer_name": "Kolar Buyer 3",
+        "buyer_type": "Processing Unit",
+        "district": "Kolar",
+        "latitude": 13.143474,
+        "longitude": 78.130259,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 2500,
+        "price_per_kg": 55.33
+    },
+    {
+        "buyer_id": "B004",
+        "buyer_name": "Kolar Buyer 4",
+        "buyer_type": "Restaurant",
+        "district": "Kolar",
+        "latitude": 13.113215,
+        "longitude": 78.067594,
+        "accepted_crop_ids": [
+            "C001"
+        ],
+        "capacity_kg": 9000,
+        "price_per_kg": 46.14
+    },
+    {
+        "buyer_id": "B005",
+        "buyer_name": "Kolar Buyer 5",
+        "buyer_type": "Wholesaler",
+        "district": "Kolar",
+        "latitude": 13.214416,
+        "longitude": 78.057846,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 2500,
+        "price_per_kg": 28.58
+    },
+    {
+        "buyer_id": "B006",
+        "buyer_name": "Bengaluru Buyer 1",
+        "buyer_type": "Restaurant",
+        "district": "Bengaluru",
+        "latitude": 12.98118,
+        "longitude": 77.553623,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 10000,
+        "price_per_kg": 26.43
+    },
+    {
+        "buyer_id": "B007",
+        "buyer_name": "Bengaluru Buyer 2",
+        "buyer_type": "Wholesaler",
+        "district": "Bengaluru",
+        "latitude": 12.972574,
+        "longitude": 77.549802,
+        "accepted_crop_ids": [
+            "C001",
+            "C002"
+        ],
+        "capacity_kg": 1250,
+        "price_per_kg": 21.69
+    },
+    {
+        "buyer_id": "B008",
+        "buyer_name": "Bengaluru Buyer 3",
+        "buyer_type": "Processing Unit",
+        "district": "Bengaluru",
+        "latitude": 12.882238,
+        "longitude": 77.643401,
+        "accepted_crop_ids": [
+            "C001",
+            "C002"
+        ],
+        "capacity_kg": 10500,
+        "price_per_kg": 57.19
+    },
+    {
+        "buyer_id": "B009",
+        "buyer_name": "Bengaluru Buyer 4",
+        "buyer_type": "Restaurant",
+        "district": "Bengaluru",
+        "latitude": 12.96113,
+        "longitude": 77.63162,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 9250,
+        "price_per_kg": 18.39
+    },
+    {
+        "buyer_id": "B010",
+        "buyer_name": "Bengaluru Buyer 5",
+        "buyer_type": "Wholesaler",
+        "district": "Bengaluru",
+        "latitude": 13.044307,
+        "longitude": 77.602806,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 6250,
+        "price_per_kg": 41.3
+    },
+    {
+        "buyer_id": "B011",
+        "buyer_name": "Mysuru Buyer 1",
+        "buyer_type": "Restaurant",
+        "district": "Mysuru",
+        "latitude": 12.22874,
+        "longitude": 76.604887,
+        "accepted_crop_ids": [
+            "C002"
+        ],
+        "capacity_kg": 1000,
+        "price_per_kg": 53.96
+    },
+    {
+        "buyer_id": "B012",
+        "buyer_name": "Mysuru Buyer 2",
+        "buyer_type": "Wholesaler",
+        "district": "Mysuru",
+        "latitude": 12.250715,
+        "longitude": 76.567903,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 9250,
+        "price_per_kg": 53.37
+    },
+    {
+        "buyer_id": "B013",
+        "buyer_name": "Mysuru Buyer 3",
+        "buyer_type": "Processing Unit",
+        "district": "Mysuru",
+        "latitude": 12.372437,
+        "longitude": 76.592013,
+        "accepted_crop_ids": [
+            "C001",
+            "C003"
+        ],
+        "capacity_kg": 3000,
+        "price_per_kg": 57.05
+    },
+    {
+        "buyer_id": "B014",
+        "buyer_name": "Mysuru Buyer 4",
+        "buyer_type": "Restaurant",
+        "district": "Mysuru",
+        "latitude": 12.210262,
+        "longitude": 76.681982,
+        "accepted_crop_ids": [
+            "C002"
+        ],
+        "capacity_kg": 5750,
+        "price_per_kg": 49.3
+    },
+    {
+        "buyer_id": "B015",
+        "buyer_name": "Mysuru Buyer 5",
+        "buyer_type": "Wholesaler",
+        "district": "Mysuru",
+        "latitude": 12.253825,
+        "longitude": 76.691127,
+        "accepted_crop_ids": [
+            "C001",
+            "C003"
+        ],
+        "capacity_kg": 2000,
+        "price_per_kg": 33.3
+    },
+    {
+        "buyer_id": "B016",
+        "buyer_name": "Tumakuru Buyer 1",
+        "buyer_type": "Restaurant",
+        "district": "Tumakuru",
+        "latitude": 13.287938,
+        "longitude": 77.174286,
+        "accepted_crop_ids": [
+            "C002"
+        ],
+        "capacity_kg": 7750,
+        "price_per_kg": 31.99
+    },
+    {
+        "buyer_id": "B017",
+        "buyer_name": "Tumakuru Buyer 2",
+        "buyer_type": "Wholesaler",
+        "district": "Tumakuru",
+        "latitude": 13.25216,
+        "longitude": 77.062063,
+        "accepted_crop_ids": [
+            "C001"
+        ],
+        "capacity_kg": 5750,
+        "price_per_kg": 29.14
+    },
+    {
+        "buyer_id": "B018",
+        "buyer_name": "Tumakuru Buyer 3",
+        "buyer_type": "Processing Unit",
+        "district": "Tumakuru",
+        "latitude": 13.311106,
+        "longitude": 77.118993,
+        "accepted_crop_ids": [
+            "C002"
+        ],
+        "capacity_kg": 11250,
+        "price_per_kg": 57.25
+    },
+    {
+        "buyer_id": "B019",
+        "buyer_name": "Tumakuru Buyer 4",
+        "buyer_type": "Restaurant",
+        "district": "Tumakuru",
+        "latitude": 13.405767,
+        "longitude": 77.074319,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 9750,
+        "price_per_kg": 56.5
+    },
+    {
+        "buyer_id": "B020",
+        "buyer_name": "Tumakuru Buyer 5",
+        "buyer_type": "Wholesaler",
+        "district": "Tumakuru",
+        "latitude": 13.355283,
+        "longitude": 77.089524,
+        "accepted_crop_ids": [
+            "C001",
+            "C003"
+        ],
+        "capacity_kg": 5500,
+        "price_per_kg": 35.46
+    },
+    {
+        "buyer_id": "B021",
+        "buyer_name": "Chikkaballapur Buyer 1",
+        "buyer_type": "Restaurant",
+        "district": "Chikkaballapur",
+        "latitude": 13.39135,
+        "longitude": 78.094581,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 500,
+        "price_per_kg": 38.8
+    },
+    {
+        "buyer_id": "B022",
+        "buyer_name": "Chikkaballapur Buyer 2",
+        "buyer_type": "Wholesaler",
+        "district": "Chikkaballapur",
+        "latitude": 13.423134,
+        "longitude": 78.137797,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 5750,
+        "price_per_kg": 42.93
+    },
+    {
+        "buyer_id": "B023",
+        "buyer_name": "Chikkaballapur Buyer 3",
+        "buyer_type": "Processing Unit",
+        "district": "Chikkaballapur",
+        "latitude": 13.465541,
+        "longitude": 78.025713,
+        "accepted_crop_ids": [
+            "C001",
+            "C002",
+            "C003"
+        ],
+        "capacity_kg": 11500,
+        "price_per_kg": 29.83
+    },
+    {
+        "buyer_id": "B024",
+        "buyer_name": "Chikkaballapur Buyer 4",
+        "buyer_type": "Restaurant",
+        "district": "Chikkaballapur",
+        "latitude": 13.42118,
+        "longitude": 78.136265,
+        "accepted_crop_ids": [
+            "C001"
+        ],
+        "capacity_kg": 11250,
+        "price_per_kg": 47.93
+    },
+    {
+        "buyer_id": "B025",
+        "buyer_name": "Chikkaballapur Buyer 5",
+        "buyer_type": "Wholesaler",
+        "district": "Chikkaballapur",
+        "latitude": 13.447939,
+        "longitude": 78.040094,
+        "accepted_crop_ids": [
+            "C003"
+        ],
+        "capacity_kg": 500,
+        "price_per_kg": 30.15
+    }
+]
