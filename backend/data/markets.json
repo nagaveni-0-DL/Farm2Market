@@ -1,0 +1,402 @@
+[
+    {
+        "market_id": "M001",
+        "market_name": "Kolar Market 1",
+        "district": "Kolar",
+        "latitude": 13.16598,
+        "longitude": 78.029452,
+        "capacity_kg": 35500
+    },
+    {
+        "market_id": "M002",
+        "market_name": "Kolar Market 2",
+        "district": "Kolar",
+        "latitude": 13.083127,
+        "longitude": 78.053503,
+        "capacity_kg": 24500
+    },
+    {
+        "market_id": "M003",
+        "market_name": "Kolar Market 3",
+        "district": "Kolar",
+        "latitude": 13.173807,
+        "longitude": 78.211558,
+        "capacity_kg": 23500
+    },
+    {
+        "market_id": "M004",
+        "market_name": "Kolar Market 4",
+        "district": "Kolar",
+        "latitude": 13.155703,
+        "longitude": 78.030874,
+        "capacity_kg": 23500
+    },
+    {
+        "market_id": "M005",
+        "market_name": "Kolar Market 5",
+        "district": "Kolar",
+        "latitude": 13.077614,
+        "longitude": 78.130325,
+        "capacity_kg": 19500
+    },
+    {
+        "market_id": "M006",
+        "market_name": "Kolar Market 6",
+        "district": "Kolar",
+        "latitude": 13.149561,
+        "longitude": 78.174564,
+        "capacity_kg": 52500
+    },
+    {
+        "market_id": "M007",
+        "market_name": "Kolar Market 7",
+        "district": "Kolar",
+        "latitude": 13.119799,
+        "longitude": 78.118534,
+        "capacity_kg": 35500
+    },
+    {
+        "market_id": "M008",
+        "market_name": "Kolar Market 8",
+        "district": "Kolar",
+        "latitude": 13.20168,
+        "longitude": 78.025565,
+        "capacity_kg": 28000
+    },
+    {
+        "market_id": "M009",
+        "market_name": "Kolar Market 9",
+        "district": "Kolar",
+        "latitude": 13.178309,
+        "longitude": 78.095653,
+        "capacity_kg": 27500
+    },
+    {
+        "market_id": "M010",
+        "market_name": "Kolar Market 10",
+        "district": "Kolar",
+        "latitude": 13.076916,
+        "longitude": 78.184534,
+        "capacity_kg": 24500
+    },
+    {
+        "market_id": "M011",
+        "market_name": "Bengaluru Market 1",
+        "district": "Bengaluru",
+        "latitude": 12.886077,
+        "longitude": 77.50991,
+        "capacity_kg": 40000
+    },
+    {
+        "market_id": "M012",
+        "market_name": "Bengaluru Market 2",
+        "district": "Bengaluru",
+        "latitude": 12.993382,
+        "longitude": 77.659097,
+        "capacity_kg": 47000
+    },
+    {
+        "market_id": "M013",
+        "market_name": "Bengaluru Market 3",
+        "district": "Bengaluru",
+        "latitude": 12.979208,
+        "longitude": 77.693954,
+        "capacity_kg": 42000
+    },
+    {
+        "market_id": "M014",
+        "market_name": "Bengaluru Market 4",
+        "district": "Bengaluru",
+        "latitude": 12.883148,
+        "longitude": 77.551167,
+        "capacity_kg": 41000
+    },
+    {
+        "market_id": "M015",
+        "market_name": "Bengaluru Market 5",
+        "district": "Bengaluru",
+        "latitude": 12.987844,
+        "longitude": 77.63756,
+        "capacity_kg": 20500
+    },
+    {
+        "market_id": "M016",
+        "market_name": "Bengaluru Market 6",
+        "district": "Bengaluru",
+        "latitude": 13.005465,
+        "longitude": 77.651944,
+        "capacity_kg": 23000
+    },
+    {
+        "market_id": "M017",
+        "market_name": "Bengaluru Market 7",
+        "district": "Bengaluru",
+        "latitude": 13.046217,
+        "longitude": 77.671562,
+        "capacity_kg": 42000
+    },
+    {
+        "market_id": "M018",
+        "market_name": "Bengaluru Market 8",
+        "district": "Bengaluru",
+        "latitude": 12.924974,
+        "longitude": 77.623094,
+        "capacity_kg": 41000
+    },
+    {
+        "market_id": "M019",
+        "market_name": "Bengaluru Market 9",
+        "district": "Bengaluru",
+        "latitude": 12.900757,
+        "longitude": 77.564207,
+        "capacity_kg": 35000
+    },
+    {
+        "market_id": "M020",
+        "market_name": "Bengaluru Market 10",
+        "district": "Bengaluru",
+        "latitude": 13.013982,
+        "longitude": 77.633145,
+        "capacity_kg": 22500
+    },
+    {
+        "market_id": "M021",
+        "market_name": "Mysuru Market 1",
+        "district": "Mysuru",
+        "latitude": 12.318718,
+        "longitude": 76.570339,
+        "capacity_kg": 33500
+    },
+    {
+        "market_id": "M022",
+        "market_name": "Mysuru Market 2",
+        "district": "Mysuru",
+        "latitude": 12.225115,
+        "longitude": 76.614086,
+        "capacity_kg": 53500
+    },
+    {
+        "market_id": "M023",
+        "market_name": "Mysuru Market 3",
+        "district": "Mysuru",
+        "latitude": 12.236919,
+        "longitude": 76.602499,
+        "capacity_kg": 21500
+    },
+    {
+        "market_id": "M024",
+        "market_name": "Mysuru Market 4",
+        "district": "Mysuru",
+        "latitude": 12.2389,
+        "longitude": 76.541141,
+        "capacity_kg": 38000
+    },
+    {
+        "market_id": "M025",
+        "market_name": "Mysuru Market 5",
+        "district": "Mysuru",
+        "latitude": 12.275045,
+        "longitude": 76.5483,
+        "capacity_kg": 54000
+    },
+    {
+        "market_id": "M026",
+        "market_name": "Mysuru Market 6",
+        "district": "Mysuru",
+        "latitude": 12.374837,
+        "longitude": 76.600482,
+        "capacity_kg": 49500
+    },
+    {
+        "market_id": "M027",
+        "market_name": "Mysuru Market 7",
+        "district": "Mysuru",
+        "latitude": 12.273883,
+        "longitude": 76.726455,
+        "capacity_kg": 47000
+    },
+    {
+        "market_id": "M028",
+        "market_name": "Mysuru Market 8",
+        "district": "Mysuru",
+        "latitude": 12.220803,
+        "longitude": 76.563722,
+        "capacity_kg": 53500
+    },
+    {
+        "market_id": "M029",
+        "market_name": "Mysuru Market 9",
+        "district": "Mysuru",
+        "latitude": 12.303985,
+        "longitude": 76.691273,
+        "capacity_kg": 45000
+    },
+    {
+        "market_id": "M030",
+        "market_name": "Mysuru Market 10",
+        "district": "Mysuru",
+        "latitude": 12.379343,
+        "longitude": 76.618274,
+        "capacity_kg": 32000
+    },
+    {
+        "market_id": "M031",
+        "market_name": "Tumakuru Market 1",
+        "district": "Tumakuru",
+        "latitude": 13.442338,
+        "longitude": 77.04135,
+        "capacity_kg": 49500
+    },
+    {
+        "market_id": "M032",
+        "market_name": "Tumakuru Market 2",
+        "district": "Tumakuru",
+        "latitude": 13.251991,
+        "longitude": 77.022194,
+        "capacity_kg": 25000
+    },
+    {
+        "market_id": "M033",
+        "market_name": "Tumakuru Market 3",
+        "district": "Tumakuru",
+        "latitude": 13.264997,
+        "longitude": 77.045896,
+        "capacity_kg": 45000
+    },
+    {
+        "market_id": "M034",
+        "market_name": "Tumakuru Market 4",
+        "district": "Tumakuru",
+        "latitude": 13.358146,
+        "longitude": 77.093101,
+        "capacity_kg": 47500
+    },
+    {
+        "market_id": "M035",
+        "market_name": "Tumakuru Market 5",
+        "district": "Tumakuru",
+        "latitude": 13.344014,
+        "longitude": 77.216226,
+        "capacity_kg": 18500
+    },
+    {
+        "market_id": "M036",
+        "market_name": "Tumakuru Market 6",
+        "district": "Tumakuru",
+        "latitude": 13.37576,
+        "longitude": 77.036356,
+        "capacity_kg": 52000
+    },
+    {
+        "market_id": "M037",
+        "market_name": "Tumakuru Market 7",
+        "district": "Tumakuru",
+        "latitude": 13.390584,
+        "longitude": 77.173706,
+        "capacity_kg": 39500
+    },
+    {
+        "market_id": "M038",
+        "market_name": "Tumakuru Market 8",
+        "district": "Tumakuru",
+        "latitude": 13.256326,
+        "longitude": 77.103601,
+        "capacity_kg": 47000
+    },
+    {
+        "market_id": "M039",
+        "market_name": "Tumakuru Market 9",
+        "district": "Tumakuru",
+        "latitude": 13.233582,
+        "longitude": 77.163939,
+        "capacity_kg": 34500
+    },
+    {
+        "market_id": "M040",
+        "market_name": "Tumakuru Market 10",
+        "district": "Tumakuru",
+        "latitude": 13.436997,
+        "longitude": 77.172312,
+        "capacity_kg": 50000
+    },
+    {
+        "market_id": "M041",
+        "market_name": "Chikkaballapur Market 1",
+        "district": "Chikkaballapur",
+        "latitude": 13.522152,
+        "longitude": 78.134809,
+        "capacity_kg": 37000
+    },
+    {
+        "market_id": "M042",
+        "market_name": "Chikkaballapur Market 2",
+        "district": "Chikkaballapur",
+        "latitude": 13.507251,
+        "longitude": 78.058609,
+        "capacity_kg": 30500
+    },
+    {
+        "market_id": "M043",
+        "market_name": "Chikkaballapur Market 3",
+        "district": "Chikkaballapur",
+        "latitude": 13.362596,
+        "longitude": 78.112127,
+        "capacity_kg": 52500
+    },
+    {
+        "market_id": "M044",
+        "market_name": "Chikkaballapur Market 4",
+        "district": "Chikkaballapur",
+        "latitude": 13.530735,
+        "longitude": 78.145711,
+        "capacity_kg": 18000
+    },
+    {
+        "market_id": "M045",
+        "market_name": "Chikkaballapur Market 5",
+        "district": "Chikkaballapur",
+        "latitude": 13.456278,
+        "longitude": 78.054607,
+        "capacity_kg": 25000
+    },
+    {
+        "market_id": "M046",
+        "market_name": "Chikkaballapur Market 6",
+        "district": "Chikkaballapur",
+        "latitude": 13.525611,
+        "longitude": 78.136532,
+        "capacity_kg": 37500
+    },
+    {
+        "market_id": "M047",
+        "market_name": "Chikkaballapur Market 7",
+        "district": "Chikkaballapur",
+        "latitude": 13.380785,
+        "longitude": 78.002583,
+        "capacity_kg": 54000
+    },
+    {
+        "market_id": "M048",
+        "market_name": "Chikkaballapur Market 8",
+        "district": "Chikkaballapur",
+        "latitude": 13.529359,
+        "longitude": 77.969987,
+        "capacity_kg": 49000
+    },
+    {
+        "market_id": "M049",
+        "market_name": "Chikkaballapur Market 9",
+        "district": "Chikkaballapur",
+        "latitude": 13.501865,
+        "longitude": 78.157377,
+        "capacity_kg": 52000
+    },
+    {
+        "market_id": "M050",
+        "market_name": "Chikkaballapur Market 10",
+        "district": "Chikkaballapur",
+        "latitude": 13.491325,
+        "longitude": 77.978962,
+        "capacity_kg": 48000
+    }
+]
