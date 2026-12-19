@@ -158,6 +158,19 @@ def _min_max_normalize(values: Sequence[float]) -> list[float]:
     return [(val - min_val) / span for val in values]
 
 
+def _coerce_numeric_string(value: Any, name: str) -> Any:
+    """Convert numeric string values (e.g. from ``csv.DictReader``) to ``float``."""
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError(f"{name} must be a numeric value.")
+        try:
+            return float(stripped)
+        except ValueError as exc:
+            raise ValueError(f"{name} must be a numeric value.") from exc
+    return value
+
+
 def _aggregate_demand_by_market(
     demand_records: Sequence[Mapping[str, Any]],
     crop_id: str,
@@ -173,8 +186,14 @@ def _aggregate_demand_by_market(
             continue
 
         market_id = str(record["market_id"])
-        price = _validate_number(record["price_per_kg"], f"demand_records[{idx}].price_per_kg")
-        demand = _validate_number(record["demand_kg"], f"demand_records[{idx}].demand_kg")
+        price = _validate_number(
+            _coerce_numeric_string(record["price_per_kg"], f"demand_records[{idx}].price_per_kg"),
+            f"demand_records[{idx}].price_per_kg",
+        )
+        demand = _validate_number(
+            _coerce_numeric_string(record["demand_kg"], f"demand_records[{idx}].demand_kg"),
+            f"demand_records[{idx}].demand_kg",
+        )
 
         entry = grouped.setdefault(market_id, {"price_sum": 0.0, "demand_sum": 0.0, "count": 0.0})
         entry["price_sum"] += price

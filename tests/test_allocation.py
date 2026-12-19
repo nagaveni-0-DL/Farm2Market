@@ -364,3 +364,68 @@ def test_invalid_ranking_weight_keys(
             crop_info=sample_crop,
             weights={"profit": 0.5, "demand": 0.5},
         )
+
+
+def test_rank_markets_accepts_csv_numeric_strings(
+    sample_crop, sample_markets, sample_transport, sample_demand
+):
+    csv_like_demand = [
+        {
+            **row,
+            "price_per_kg": str(row["price_per_kg"]),
+            "demand_kg": str(row["demand_kg"]),
+        }
+        for row in sample_demand
+    ]
+
+    ranked_numeric = rank_markets(
+        farmer_lat=12.9716,
+        farmer_lon=77.5946,
+        crop_id="CROP_TOMATO",
+        markets=sample_markets,
+        transport_profiles=sample_transport,
+        demand_records=sample_demand,
+        crop_info=sample_crop,
+    )
+    ranked_csv = rank_markets(
+        farmer_lat=12.9716,
+        farmer_lon=77.5946,
+        crop_id="CROP_TOMATO",
+        markets=sample_markets,
+        transport_profiles=sample_transport,
+        demand_records=csv_like_demand,
+        crop_info=sample_crop,
+    )
+
+    assert ranked_csv == ranked_numeric
+
+
+@pytest.mark.parametrize(
+    "field,bad_value,error_match",
+    [
+        ("price_per_kg", "not_a_number", "must be a numeric value"),
+        ("demand_kg", "abc", "must be a numeric value"),
+        ("price_per_kg", "", "must be a numeric value"),
+        ("demand_kg", "   ", "must be a numeric value"),
+        ("price_per_kg", "nan", "must be a finite number"),
+        ("demand_kg", "inf", "must be a finite number"),
+        ("price_per_kg", "-5.0", "must be non-negative"),
+        ("demand_kg", "-10", "must be non-negative"),
+    ],
+)
+def test_rank_markets_rejects_invalid_or_empty_demand_strings(
+    sample_crop, sample_markets, sample_transport, sample_demand, field, bad_value, error_match
+):
+    bad_demand = [dict(row) for row in sample_demand]
+    bad_demand[0][field] = bad_value
+
+    with pytest.raises(ValueError, match=error_match):
+        rank_markets(
+            farmer_lat=12.9716,
+            farmer_lon=77.5946,
+            crop_id="CROP_TOMATO",
+            markets=sample_markets,
+            transport_profiles=sample_transport,
+            demand_records=bad_demand,
+            crop_info=sample_crop,
+        )
