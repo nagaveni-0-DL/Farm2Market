@@ -102,7 +102,10 @@ It does not train or assess accuracy. Never place untrusted Joblib files at
 ### POST /api/predict
 
 Send a single application/json object. Copy crop_name into crop and
-market_name into market. Never include demand_kg.
+market_name into market. Never include demand_kg. The API still requires
+and validates price_per_kg for compatibility. Model B receives only the
+other nine fields. Price is available in the form for future revenue
+calculations. The prediction service does not persist it or calculate revenue.
 
 ```json
 {

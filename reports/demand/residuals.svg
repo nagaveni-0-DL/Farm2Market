@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" font-family="Arial, sans-serif" role="img">
+<title>Holdout residual distribution — synthetic data</title>
+<rect x="0" y="0" width="900.00" height="510.00" fill="#fafbf6"/>
+<text x="32" y="40" font-size="24" text-anchor="start" fill="#163a32">Holdout residual distribution</text>
+<text x="32" y="66" font-size="14" text-anchor="start" fill="#163a32">Synthetic data  /  Orange = A, green = B. Positive residuals indicate underestimated demand.</text>
+<text x="65" y="435.0" font-size="14" text-anchor="end" fill="#163a32">0</text>
+<rect x="75" y="430.0" width="760.00" height="1.00" fill="#d7e3df"/>
+<text x="65" y="360.0" font-size="14" text-anchor="end" fill="#163a32">50</text>
+<rect x="75" y="355.0" width="760.00" height="1.00" fill="#d7e3df"/>
+<text x="65" y="285.0" font-size="14" text-anchor="end" fill="#163a32">100</text>
+<rect x="75" y="280.0" width="760.00" height="1.00" fill="#d7e3df"/>
+<text x="65" y="210.0" font-size="14" text-anchor="end" fill="#163a32">150</text>
+<rect x="75" y="205.0" width="760.00" height="1.00" fill="#d7e3df"/>
+<text x="65" y="135.0" font-size="14" text-anchor="end" fill="#163a32">200</text>
+<rect x="75" y="130.0" width="760.00" height="1.00" fill="#d7e3df"/>
+<text x="75.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">-4000</text>
+<rect x="77.0" y="430.0" width="20.75" height="0.00" fill="#b86524"/>
+<rect x="100.75" y="430.0" width="20.75" height="0.00" fill="#10745a"/>
+<rect x="124.5" y="422.5" width="20.75" height="7.50" fill="#b86524"/>
+<rect x="148.25" y="427.0" width="20.75" height="3.00" fill="#10745a"/>
+<text x="170.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">-3000</text>
+<rect x="172.0" y="412.0" width="20.75" height="18.00" fill="#b86524"/>
+<rect x="195.75" y="410.5" width="20.75" height="19.50" fill="#10745a"/>
+<rect x="219.5" y="395.5" width="20.75" height="34.50" fill="#b86524"/>
+<rect x="243.25" y="383.5" width="20.75" height="46.50" fill="#10745a"/>
+<text x="265.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">-2000</text>
+<rect x="267.0" y="320.5" width="20.75" height="109.50" fill="#b86524"/>
+<rect x="290.75" y="340.0" width="20.75" height="90.00" fill="#10745a"/>
+<rect x="314.5" y="293.5" width="20.75" height="136.50" fill="#b86524"/>
+<rect x="338.25" y="275.5" width="20.75" height="154.50" fill="#10745a"/>
+<text x="360.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">-1000</text>
+<rect x="362.0" y="217.0" width="20.75" height="213.00" fill="#b86524"/>
+<rect x="385.75" y="206.5" width="20.75" height="223.50" fill="#10745a"/>
+<rect x="409.5" y="160.0" width="20.75" height="270.00" fill="#b86524"/>
+<rect x="433.25" y="203.5" width="20.75" height="226.50" fill="#10745a"/>
+<text x="455.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">0</text>
+<rect x="457.0" y="194.5" width="20.75" height="235.50" fill="#b86524"/>
+<rect x="480.75" y="170.5" width="20.75" height="259.50" fill="#10745a"/>
+<rect x="504.5" y="215.5" width="20.75" height="214.50" fill="#b86524"/>
+<rect x="528.25" y="229.0" width="20.75" height="201.00" fill="#10745a"/>
+<text x="550.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">1000</text>
+<rect x="552.0" y="305.5" width="20.75" height="124.50" fill="#b86524"/>
+<rect x="575.75" y="305.5" width="20.75" height="124.50" fill="#10745a"/>
+<rect x="599.5" y="337.0" width="20.75" height="93.00" fill="#b86524"/>
+<rect x="623.25" y="335.5" width="20.75" height="94.50" fill="#10745a"/>
+<text x="645.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">2000</text>
+<rect x="647.0" y="370.0" width="20.75" height="60.00" fill="#b86524"/>
+<rect x="670.75" y="370.0" width="20.75" height="60.00" fill="#10745a"/>
+<rect x="694.5" y="413.5" width="20.75" height="16.50" fill="#b86524"/>
+<rect x="718.25" y="403.0" width="20.75" height="27.00" fill="#10745a"/>
+<text x="740.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">3000</text>
+<rect x="742.0" y="428.5" width="20.75" height="1.50" fill="#b86524"/>
+<rect x="765.75" y="424.0" width="20.75" height="6.00" fill="#10745a"/>
+<rect x="789.5" y="428.5" width="20.75" height="1.50" fill="#b86524"/>
+<rect x="813.25" y="430.0" width="20.75" height="0.00" fill="#10745a"/>
+<text x="835.0" y="455" font-size="14" text-anchor="middle" fill="#163a32">4000</text>
+<text x="75" y="107" font-size="14" text-anchor="start" fill="#163a32">Rows per 500 kg bin</text>
+<text x="450" y="490" font-size="14" text-anchor="middle" fill="#163a32">Actual minus predicted (kg)</text>
+</svg>

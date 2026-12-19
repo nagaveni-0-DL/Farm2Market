@@ -182,9 +182,50 @@ market effects. There is no real-world validation. Five market-days exceed
 daily capacity for aggregate arrivals and one for aggregate demand. See the
 dataset notes for details. These findings were preserved without altering data.
 
-## Pending work and dependencies
+## Phase 4B — Synthetic demand model comparison
 
-- Await approval for Phase 4B. Compare Random Forest models with and without
-  price using the same chronological split before choosing a model.
+The unchanged dataset was split once by date. Training used 3,976 rows
+through 2025-05-24. Testing used 1,024 later rows. Both pipelines fitted
+one-hot encoders only on training rows and used the same 100-tree Random
+Forest settings (seed 42, squared error, bootstrap, all features, unlimited
+depth). There was no tuning on the test period.
+
+| Estimator | Fit seconds | Train MAE / RMSE (kg) | Train R² | Test MAE / RMSE (kg) | Test R² |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Training mean 6,407.33 kg | — | 1,176.51 / 1,463.06 | 0.0000 | 1,203.03 / 1,515.16 | −0.0193 |
+| A with price | 24.27 | 347.00 / 435.68 | 0.9113 | 950.84 / 1,184.30 | 0.3773 |
+| B without price | 20.33 | 357.90 / 449.01 | 0.9058 | 971.49 / 1,211.83 | 0.3480 |
+
+Selected B in advance because demand influences simulated price. The
+20.65 kg difference in test MAE does not prove how much gain is leakage.
+Price accounted for 14.18% of A's impurity importance. Arrivals (16.05%)
+and district (14.50%) led B. B's 90th percentile absolute error was
+2,031.19 kg. The large generalization gap and simplified simulation limit
+use to synthetic demonstrations. No real-world accuracy has been established.
+
+From the repository root, reproduce the ignored local pipeline at
+`ml/models/demand.joblib` and the [evaluation report](reports/demand/README.md)
+with the following commands.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.train_model
+.\.venv\Scripts\python.exe -m ml.plots
+```
+
+The API validates all ten original fields. Model B receives nine, excluding
+price. The dashboard explains price is reserved for future revenue use.
+Flask returned 200 and available=true. Chrome loaded 3 crops and 50 markets,
+showed Ready, and rendered a synthetic 5,956.377 kg estimate for C001 at
+M001 on 2026-10-05 with arrivals of 7,200 kg at both ₹30 and ₹50 per kg.
+The Flask test client returned 8,075.681 kg for C002 at M011 on 2026-07-15
+with arrivals of 8,000 kg and ₹34/kg.
+
+All 65 Python tests, frontend lint, 3 Node tests, Vite build, isolated
+browser checks and live integration passed. To repeat the live check,
+run Flask on port 5002 with the trained artifact, build the frontend,
+stop any dev server on 5173 and run `node tests/live.mjs` in frontend.
+It starts a temporary preview and uses installed Chrome.
+
+## Pending work and dependencies
 - Connect allocation, transport, surplus and buyer views once their services
-  and contracts are available. Recheck forecasts with the final model.
+  and contracts are available. Real-world evaluation requires independent data.

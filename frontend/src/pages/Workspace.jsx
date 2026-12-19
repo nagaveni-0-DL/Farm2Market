@@ -90,7 +90,10 @@ export default function Workspace({ planner, resources }) {
             max={crop?.shelf_life_days} {...bind('shelf')} />
           {crop && <p>Default shelf life for {crop.crop_name} is {crop.shelf_life_days} days.</p>}
         </> : <>
-          <Field label="Expected price (₹/kg)" min="0" {...bind('price')} />
+          <div>
+            <Field label="Expected price (₹/kg) · Revenue only" aria-describedby="price-role" min="0" {...bind('price')} />
+            <small id="price-role">Required for future revenue calculations. Price does not affect demand estimates.</small>
+          </div>
           <Field label="Expected market arrivals (kg)" min="0" {...bind('arrivals')} />
           <p>{[market?.district, calendar(form.date)?.season].filter(Boolean).join(' · ')}</p>
         </>}

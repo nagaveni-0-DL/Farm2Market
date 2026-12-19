@@ -11,6 +11,7 @@ IDS = ["crop_id", "market_id"]
 LABELS = ["crop", "district", "market", "season"]
 QUANTITIES = ["price_per_kg", "arrivals_kg"]
 INPUTS = ["date", *IDS, *LABELS, "month", *QUANTITIES]
+DEMAND_INPUTS = [name for name in INPUTS if name != "price_per_kg"]
 CROPS = {"C001": "Tomato", "C002": "Onion", "C003": "Potato"}
 DISTRICTS = ["Kolar", "Bengaluru", "Mysuru", "Tumakuru", "Chikkaballapur"]
 # Shared dataset calendar. Preserve these exact labels in generated files.
@@ -25,7 +26,7 @@ MARKET_DISTRICTS = {
 }
 
 
-def validate_data(frame, *, training=True):
+def validate_data(frame, *, training=True, include_price=True):
     """Return a clean copy. Prediction rows must omit the target."""
     if not isinstance(frame, pd.DataFrame) or frame.empty:
         raise ValueError("Expected a nonempty table")
@@ -34,7 +35,7 @@ def validate_data(frame, *, training=True):
     if not training and TARGET in frame:
         raise ValueError("Do not include demand_kg in prediction inputs")
 
-    required = INPUTS + ([TARGET] if training else [])
+    required = (INPUTS if include_price else DEMAND_INPUTS) + ([TARGET] if training else [])
     missing = set(required) - set(frame.columns)
     if missing:
         raise ValueError(f"Missing columns: {sorted(missing)}")
@@ -55,7 +56,9 @@ def validate_data(frame, *, training=True):
     if not districts.eq(data["district"]).fillna(False).all():
         raise ValueError("Unknown market_id or mismatched district")
 
-    for name in ["month", *QUANTITIES] + ([TARGET] if training else []):
+    for name in ["month", *QUANTITIES, TARGET]:
+        if name not in required:
+            continue
         values = data[name]
         if values.dtype.kind not in "iuf":
             raise ValueError(f"{name} must be numeric")
@@ -77,8 +80,8 @@ def validate_data(frame, *, training=True):
     return data
 
 
-def date_features(frame):
-    data = validate_data(frame, training=False)
+def date_features(frame, include_price=True):
+    data = validate_data(frame, training=False, include_price=include_price)
     dates = data.pop("date").dt
     data["year"] = dates.year
     data["weekday"] = dates.day_of_week
@@ -86,12 +89,13 @@ def date_features(frame):
     return data
 
 
-def make_preprocessor():
+def make_preprocessor(*, include_price=False):
+    quantities = QUANTITIES if include_price else ["arrivals_kg"]
     columns = ColumnTransformer([
         ("categories", OneHotEncoder(handle_unknown="ignore"), IDS + LABELS),
-        ("numbers", "passthrough", ["year", "month", "day", "weekday", *QUANTITIES]),
+        ("numbers", "passthrough", ["year", "month", "day", "weekday", *quantities]),
     ])
     return Pipeline([
-        ("dates", FunctionTransformer(date_features, validate=False)),
+        ("dates", FunctionTransformer(date_features, kw_args={"include_price": include_price})),
         ("columns", columns),
     ])

@@ -5,7 +5,7 @@ from collections.abc import Mapping
 import joblib
 import pandas as pd
 
-from ml.preprocessing import validate_data
+from ml.preprocessing import DEMAND_INPUTS, validate_data
 from ml.train_model import MODEL_PATH
 
 
@@ -31,4 +31,5 @@ def predict_demand(record, model_path=MODEL_PATH):
         raise ValueError("Expected a single prediction record")
     inputs = validate_data(pd.DataFrame([record]), training=False)
     pipeline = load_model(model_path)
-    return float(pipeline.predict(inputs)[0])
+    # Keep the price field in the public contract only.
+    return float(pipeline.predict(inputs[DEMAND_INPUTS])[0])

@@ -25,7 +25,7 @@ export function About() {
     <h2>AI-powered harvest allocation and surplus prevention</h2>
     <p>When several farms send fresh produce to the same market, supply can exceed demand. Farmers risk lower returns and crops can spoil before another buyer is found.</p>
     <h2>Available tools</h2>
-    <p>The planner saves harvest details in this tab. When a trained model is connected, a Random Forest averages estimates from many decision trees using market, crop, date, price and arrivals.</p>
+    <p>The planner saves harvest details in this tab. A Random Forest averages estimates from decision trees using market, crop, date and arrivals. Price is reserved for future revenue calculations.</p>
     <p>Training data is synthetic. Estimates illustrate a simulation and cannot establish actual buyer demand or guarantee sales.</p>
     <h2>Planned tools</h2>
     <p>Greedy allocation will select one market at a time within demand and capacity limits. Rule-based surplus management will use remaining shelf life to flag spoilage risk and suggest other buyers.</p>

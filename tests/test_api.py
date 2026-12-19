@@ -119,6 +119,8 @@ def test_real_temporary_pipeline(client):
         "predicted_demand_kg": predict.predict_demand(REQUEST, path),
         "synthetic_data": True,
     }
+    changed = client.post("/api/predict", json=dict(REQUEST, price_per_kg=500))
+    assert changed.json == response.json
 
 
 def test_internal_error_redacted(client, monkeypatch):

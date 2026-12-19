@@ -5,8 +5,8 @@ import pytest
 
 from ml.evaluate import evaluate, print_results
 from ml.predict import predict_demand
-from ml.preprocessing import INPUTS, TARGET, date_features, validate_data
-from ml.train_model import chronological_split, train_model
+from ml.preprocessing import DEMAND_INPUTS, INPUTS, TARGET, date_features, validate_data
+from ml.train_model import build_pipeline, chronological_split, train_model
 
 
 @pytest.fixture
@@ -117,6 +117,31 @@ def test_training_and_reload(sample, tmp_path):
     assert expected >= 0
     assert joblib.load(path).predict(row)[0] == pytest.approx(expected)
     assert predict_demand(row.iloc[0].to_dict(), path) == pytest.approx(expected)
+
+
+def test_price_ablation(sample):
+    a = build_pipeline(include_price=True)
+    b = build_pipeline(include_price=False)
+    assert a["forest"].get_params() == b["forest"].get_params()
+    assert set(INPUTS) - set(DEMAND_INPUTS) == {"price_per_kg"}
+    for model, features in [(a, INPUTS), (b, DEMAND_INPUTS)]:
+        model.fit(sample[features], sample[TARGET])
+        names = model["preprocess"]["columns"].get_feature_names_out()
+        assert ("numbers__price_per_kg" in names) == (model is a)
+        assert model["forest"].n_features_in_ == len(names)
+        assert not any(TARGET in name for name in names)
+
+
+def test_deployment_roundtrip(sample, tmp_path):
+    path = tmp_path / "selected.joblib"
+    train_model(sample, path)
+    saved = joblib.load(path)
+    assert list(saved.feature_names_in_) == DEMAND_INPUTS
+    predictions = saved.predict(sample[DEMAND_INPUTS])
+    assert np.isfinite(predictions).all() and (predictions >= 0).all()
+    record = sample[INPUTS].iloc[0].to_dict()
+    for price in (0, 1000):
+        assert predict_demand(dict(record, price_per_kg=price), path) == predictions[0]
 
 
 def test_synthetic_metrics(capsys):

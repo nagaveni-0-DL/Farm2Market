@@ -35,7 +35,7 @@ export default function Overview({ resources }) {
       <a className="card" href="#planner"><Wheat /><h3>Record your harvest</h3>
         <p>Enter your crop, quantity and shelf life. A short selling window can leave fresh produce unsold.</p></a>
       <a className="card" href="#forecast"><ChartSpline /><h3>Estimate demand</h3>
-        <p>A Random Forest model uses season, prices and arrivals to estimate how much a market may buy.</p></a>
+        <p>A Random Forest model uses the crop, market, season and expected arrivals to estimate demand.</p></a>
       <a className="card" href="#allocation"><Route /><h3>Choose markets</h3>
         <p>Planned recommendations will balance market demand, capacity and transport costs.</p></a>
     </div>

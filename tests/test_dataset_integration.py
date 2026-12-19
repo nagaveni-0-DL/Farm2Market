@@ -6,10 +6,19 @@ import pandas as pd
 
 from backend.app import app
 from ml.preprocessing import IDS, validate_data
-from ml.train_model import DATA_PATH
+from ml.train_model import DATA_PATH, chronological_split
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+
+
+def test_phase_4b_split():
+    frame = validate_data(pd.read_csv(DATA_PATH))
+    train, test = chronological_split(frame)
+    assert (len(train), len(test)) == (3976, 1024)
+    assert train.date.max() == pd.Timestamp("2025-05-24")
+    assert test.date.min() == pd.Timestamp("2025-05-25")
+    assert set(train.date).isdisjoint(test.date)
 
 
 def test_default_dataset_paths_and_references():

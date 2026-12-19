@@ -2,7 +2,8 @@
 
 Farm2Market aims to help farmers allocate harvests across markets and reduce
 surplus. The React dashboard connects to Flask for catalogues and demand
-estimates. Final model training, allocation and surplus services are pending.
+estimates. The demand estimator uses Model B without price. Allocation and
+surplus services are pending.
 
 **Data disclosure** — The five [submitted datasets](data/README.md) are
 synthetic. Their simulation assumptions and limitations are documented there.
@@ -11,7 +12,7 @@ synthetic. Their simulation assumptions and limitations are documented there.
 
 - React and Vite for the frontend
 - Python 3.13, Flask and Flask-CORS for the backend
-- pandas, NumPy, scikit-learn and Joblib for planned analysis and modeling
+- pandas, NumPy, scikit-learn and Joblib for demand estimation
 - pytest for backend tests and GitHub for version control
 
 ## Repository layout
@@ -39,6 +40,26 @@ Set-Location frontend
 npm.cmd ci
 Set-Location ..
 ```
+
+## Reproduce the demand model
+
+On a fresh checkout run these commands from the root after installing the
+pinned dependencies. Training replaces the local pipeline and comparison
+files. No dataset generation is needed.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.train_model
+.\.venv\Scripts\python.exe -m ml.plots
+```
+
+Both 100-tree forests use seed 42 and the same chronological holdout.
+The training-mean baseline, A with price and B without price achieved
+holdout MAE of 1,203.03, 950.84 and 971.49 kg respectively. B excludes
+the shortage-derived price signal and saves to the ignored local path
+`ml/models/demand.joblib`. Expected arrivals and district led its grouped
+importance. Test R² was 0.348 on synthetic data only. See the
+[evaluation report](reports/demand/README.md) for errors and limitations.
+Price remains required for API compatibility and future revenue calculations.
 
 ## Run locally
 

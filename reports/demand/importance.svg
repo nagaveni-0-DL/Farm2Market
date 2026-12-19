@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" font-family="Arial, sans-serif" role="img">
+<title>Feature importance by input — synthetic data</title>
+<rect x="0" y="0" width="900.00" height="660.00" fill="#fafbf6"/>
+<text x="32" y="40" font-size="24" text-anchor="start" fill="#163a32">Feature importance by input</text>
+<text x="32" y="66" font-size="14" text-anchor="start" fill="#163a32">Synthetic data  /  Orange = A, green = B. Impurity reduction summed across one-hot columns.</text>
+<text x="160" y="113" font-size="14" text-anchor="end" fill="#163a32">arrivals_kg</text>
+<rect x="180" y="94" width="437.82" height="13.00" fill="#b86524"/>
+<text x="627.8168751790538" y="106" font-size="12" text-anchor="start" fill="#163a32">11.91%</text>
+<rect x="180" y="111" width="590.00" height="13.00" fill="#10745a"/>
+<text x="780.0" y="123" font-size="12" text-anchor="start" fill="#163a32">16.05%</text>
+<text x="160" y="159" font-size="14" text-anchor="end" fill="#163a32">district</text>
+<rect x="180" y="140" width="523.56" height="13.00" fill="#b86524"/>
+<text x="713.5641965199509" y="152" font-size="12" text-anchor="start" fill="#163a32">14.24%</text>
+<rect x="180" y="157" width="532.93" height="13.00" fill="#10745a"/>
+<text x="722.9301482941355" y="169" font-size="12" text-anchor="start" fill="#163a32">14.50%</text>
+<text x="160" y="205" font-size="14" text-anchor="end" fill="#163a32">day</text>
+<rect x="180" y="186" width="307.14" height="13.00" fill="#b86524"/>
+<text x="497.1381002012849" y="198" font-size="12" text-anchor="start" fill="#163a32">8.36%</text>
+<rect x="180" y="203" width="408.62" height="13.00" fill="#10745a"/>
+<text x="598.620503609907" y="215" font-size="12" text-anchor="start" fill="#163a32">11.12%</text>
+<text x="160" y="251" font-size="14" text-anchor="end" fill="#163a32">crop_id</text>
+<rect x="180" y="232" width="350.54" height="13.00" fill="#b86524"/>
+<text x="540.5352476123319" y="244" font-size="12" text-anchor="start" fill="#163a32">9.54%</text>
+<rect x="180" y="249" width="395.25" height="13.00" fill="#10745a"/>
+<text x="585.2498806886123" y="261" font-size="12" text-anchor="start" fill="#163a32">10.75%</text>
+<text x="160" y="297" font-size="14" text-anchor="end" fill="#163a32">crop</text>
+<rect x="180" y="278" width="424.97" height="13.00" fill="#b86524"/>
+<text x="614.9720980389574" y="290" font-size="12" text-anchor="start" fill="#163a32">11.56%</text>
+<rect x="180" y="295" width="381.72" height="13.00" fill="#10745a"/>
+<text x="571.7159509088763" y="307" font-size="12" text-anchor="start" fill="#163a32">10.38%</text>
+<text x="160" y="343" font-size="14" text-anchor="end" fill="#163a32">market_id</text>
+<rect x="180" y="324" width="237.43" height="13.00" fill="#b86524"/>
+<text x="427.4334365513578" y="336" font-size="12" text-anchor="start" fill="#163a32">6.46%</text>
+<rect x="180" y="341" width="300.43" height="13.00" fill="#10745a"/>
+<text x="490.4262732839972" y="353" font-size="12" text-anchor="start" fill="#163a32">8.17%</text>
+<text x="160" y="389" font-size="14" text-anchor="end" fill="#163a32">market</text>
+<rect x="180" y="370" width="232.44" height="13.00" fill="#b86524"/>
+<text x="422.43894381781433" y="382" font-size="12" text-anchor="start" fill="#163a32">6.32%</text>
+<rect x="180" y="387" width="293.09" height="13.00" fill="#10745a"/>
+<text x="483.0917356935156" y="399" font-size="12" text-anchor="start" fill="#163a32">7.97%</text>
+<text x="160" y="435" font-size="14" text-anchor="end" fill="#163a32">season</text>
+<rect x="180" y="416" width="263.29" height="13.00" fill="#b86524"/>
+<text x="453.2932003663187" y="428" font-size="12" text-anchor="start" fill="#163a32">7.16%</text>
+<rect x="180" y="433" width="283.37" height="13.00" fill="#10745a"/>
+<text x="473.365824112687" y="445" font-size="12" text-anchor="start" fill="#163a32">7.71%</text>
+<text x="160" y="481" font-size="14" text-anchor="end" fill="#163a32">weekday</text>
+<rect x="180" y="462" width="163.71" height="13.00" fill="#b86524"/>
+<text x="353.7115079127717" y="474" font-size="12" text-anchor="start" fill="#163a32">4.45%</text>
+<rect x="180" y="479" width="216.16" height="13.00" fill="#10745a"/>
+<text x="406.1559557542719" y="491" font-size="12" text-anchor="start" fill="#163a32">5.88%</text>
+<text x="160" y="527" font-size="14" text-anchor="end" fill="#163a32">month</text>
+<rect x="180" y="508" width="131.88" height="13.00" fill="#b86524"/>
+<text x="321.87797991711557" y="520" font-size="12" text-anchor="start" fill="#163a32">3.59%</text>
+<rect x="180" y="525" width="170.54" height="13.00" fill="#10745a"/>
+<text x="360.54033882628056" y="537" font-size="12" text-anchor="start" fill="#163a32">4.64%</text>
+<text x="160" y="573" font-size="14" text-anchor="end" fill="#163a32">year</text>
+<rect x="180" y="554" width="81.98" height="13.00" fill="#b86524"/>
+<text x="271.98419211951614" y="566" font-size="12" text-anchor="start" fill="#163a32">2.23%</text>
+<rect x="180" y="571" width="104.00" height="13.00" fill="#10745a"/>
+<text x="293.9967159419557" y="583" font-size="12" text-anchor="start" fill="#163a32">2.83%</text>
+<text x="160" y="619" font-size="14" text-anchor="end" fill="#163a32">price_per_kg</text>
+<rect x="180" y="600" width="521.33" height="13.00" fill="#b86524"/>
+<text x="711.3275488777662" y="612" font-size="12" text-anchor="start" fill="#163a32">14.18%</text>
+<text x="180" y="629" font-size="12" text-anchor="start" fill="#163a32">Excluded</text>
+</svg>

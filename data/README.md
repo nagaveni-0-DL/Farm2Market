@@ -112,8 +112,9 @@ mean zero demand. No real-world validation has been performed.
 **Potential target leakage.** The generator raises price using a shortage term
 derived from demand and arrivals. Demand exceeds arrivals in 1,338 rows.
 At inference time both expected price and arrivals are user-provided
-assumptions. Phase 4B will compare Random Forest models with and without
-price on the same chronological split. No comparison has been run yet.
+assumptions. On the same synthetic holdout, removing price increased MAE
+by 20.65 kg. This difference does not isolate the effect of leakage. The
+deployed forest excludes price. See the [comparison](../reports/demand/README.md).
 
 **Daily capacity.** Across 4,840 observed market-days, five summed arrivals
 exceed the daily capacity and one summed demand exceeds it. All figures below
