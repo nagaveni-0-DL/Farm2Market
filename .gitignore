@@ -151,6 +151,16 @@ activemq-data/
 
 # Environments
 .env
+.env.local
+node_modules/
+
+# Serialized models
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+/ml/models/*
+!/ml/models/.gitkeep
 .envrc
 .venv
 env/
