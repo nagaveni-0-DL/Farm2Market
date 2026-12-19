@@ -54,6 +54,94 @@ matching names, the shelf lives above, market districts, nonnegative capacity
 and geographic coordinate ranges. It does not enforce daily usage limits
 or validate transport and buyer records.
 
+## Harvest analysis service
+
+Phase 5B is a Python service only. Import
+`analyze_harvest` from `backend.services.harvest_service` and pass one
+dictionary. No HTTP harvest endpoint is registered.
+
+```json
+{
+  "crop_id": "C001",
+  "harvest_kg": 10000,
+  "harvest_date": "2026-10-05",
+  "farm": {"district": "Kolar", "latitude": 13.1367, "longitude": 78.1292},
+  "remaining_shelf_life_days": 3,
+  "market_ids": ["M001", "M011"],
+  "market_inputs": {
+    "M001": {"price_per_kg": 30, "arrivals_kg": 7200},
+    "M011": {"demand_already_met_kg": 200, "existing_capacity_usage_kg": 3000}
+  }
+}
+```
+
+Omit both optional fields `market_ids` and `market_inputs` for all markets
+with automatic estimates. A subset must be nonempty, unique and known.
+Overrides may cover any selected IDs and never restrict the candidate set by
+themselves. Each of the four numeric market fields is independently optional,
+finite and nonnegative. Coordinates must be in range, the farm district in
+the project list and the harvest date ISO YYYY-MM-DD. Life may be fractional
+from zero (expired) to the crop default in days. Harvest may be zero, with
+at most four decimal places in kg. No client-supplied target is accepted.
+
+### Inputs and provenance
+
+- `data_service.load_transport(market_ids, required_ids)` checks unique IDs,
+  catalogue references, selected market coverage, nonnegative finite rates
+  and positive finite speeds against data/transport.json.
+- `market_estimates.historical_inputs(crop_id, analysis_date, markets)`
+  takes a Python date and catalogue rows. It reads the root CSV once, using
+  only records strictly before the date for that crop. It takes separate
+  price and arrival medians in the first nonempty group below. Demand is
+  never an estimator input.
+
+| Fallback level | Matching fields |
+| --- | --- |
+| 1 | Crop, market and season |
+| 2 | Crop and market |
+| 3 | Crop, district and season |
+| 4 | Crop and district |
+| 5 | Crop across all markets |
+
+- Each result includes `source`, `scope`, `sample_count`, `fallback_level`
+  and per-field `sources` after overrides. Historical synthetic values are
+  not live quotes. User values replace only specified fields. Complete
+  overrides have zero historical samples and no level. Missing estimates
+  are null and exclude a market unless supplied explicitly.
+- `ml.predict.predict_batch(records, model_path)` takes complete prediction
+  records, loads Model B once and returns finite nonnegative kg in input
+  order. It drops price before prediction. The single-market API is unchanged.
+- Remaining demand is max(0, forecast minus crop demand already met).
+  Remaining capacity is max(0, daily limit minus all-crop usage). Use the
+  same date and exclude this shipment. Missing commitments are explicitly
+  marked assumed_zero. Forecast arrivals are never subtracted. The limits
+  are simulated, not confirmed orders or space.
+
+### Result contract
+
+The service returns a JSON-compatible dictionary. Join per-market details
+by market_id. See [allocation review](allocation_review.md) for the formulas.
+
+| Key | Meaning |
+| --- | --- |
+| status | complete, partial, no_eligible_markets or estimates_unavailable |
+| harvest | Crop ID/name, date, farm, remaining days and accepted kg |
+| synthetic_data, warnings | Simulation flag, missing commitments and model/route caveats |
+| market_inputs | ID-keyed prices, arrivals, sources, commitments, predicted and remaining demand, daily and remaining capacity |
+| ranked_markets | Eligible scores, routes, travel times, unit costs, prices and remaining limits |
+| excluded_markets | IDs and reasons (estimate_unavailable, no_remaining_demand, no_remaining_capacity, shelf_life_exhausted, nonpositive_net_price) |
+| fixed, greedy | Same eligible limits, per-market shipment kg, gross INR, freight INR, net INR and totals |
+| comparison | Greedy minus fixed differences in allocated and unallocated kg, gross, freight and net INR |
+| unallocated_kg, surplus_input | Greedy balance and handoff containing crop_id, crop_name, harvest_date, farm, remaining_shelf_life_days and unallocated_kg |
+
+Zero remaining intake, transit at least as long as remaining life and
+nonpositive unit margin exclude a market before normalization. If no market
+qualifies both balances equal the entire harvest. If all forecasts lack inputs
+the separate estimates_unavailable status explains why. Invalid requests
+raise ValueError. Missing or invalid catalogues, transport, history or model
+raise ServiceUnavailable with a resource-specific message. No buyer or
+surplus actions, data writes or reservations occur.
+
 ## Local API
 
 From the repository root run

@@ -7,16 +7,15 @@ criteria:
 1. Net profitability (``net_price_per_kg``):
    ``price_per_kg - (distance_km * cost_per_kg_per_km)``.
 2. Estimated demand (``demand_kg``):
-   Aggregated or latest crop demand at the market from ``synthetic_demand.csv``.
+   Mean of supplied crop-market records. Supply one row per forecast.
 3. Freshness score (``freshness_score`` in ``[0.0, 1.0]``):
    ``max(0.0, 1.0 - (travel_time_hours / (shelf_life_days * 24.0)))``,
    where ``travel_time_hours = distance_km / average_speed_kmph``.
 4. Available market capacity (``capacity_kg``):
    Effective absorbable volume is ``min(demand_kg, capacity_kg)``, and capacity
-   is normalized across candidate markets alongside profitability, demand, and
-   freshness.
+   is normalized across eligible markets alongside profitability and demand.
 
-Each criterion is min-max normalized across all candidate markets into ``[0.0, 1.0]``
+Except for freshness, criteria are min-max normalized into ``[0.0, 1.0]``
 (if all markets share the same value for a criterion, that normalized value is
 ``1.0`` when positive or ``0.0`` otherwise). The composite ``ranking_score`` is:
 
@@ -36,7 +35,10 @@ the output if valid, or can be filtered, with ``effective_capacity_kg = 0``.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Any, Mapping, Sequence
+
+from backend.allocation.quantities import SCALE, units
 
 EARTH_RADIUS_KM = 6371.0
 
@@ -92,6 +94,7 @@ def calculate_haversine_distance(lat1: float, lon1: float, lat2: float, lon2: fl
         math.sin(delta_phi / 2.0) ** 2
         + math.cos(phi1) * math.cos(phi2) * (math.sin(delta_lambda / 2.0) ** 2)
     )
+    a = min(1.0, max(0.0, a))
     c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
     return round(EARTH_RADIUS_KM * c, 4)
 
@@ -179,7 +182,7 @@ def _aggregate_demand_by_market(
     if not isinstance(demand_records, Sequence) or isinstance(demand_records, (str, bytes)):
         raise ValueError("demand_records must be a sequence of demand records.")
 
-    grouped: dict[str, dict[str, float]] = {}
+    grouped = {}
     for idx, record in enumerate(demand_records):
         _require_fields(record, ("market_id", "crop_id", "price_per_kg", "demand_kg"), f"demand_records[{idx}]")
         if str(record["crop_id"]) != str(crop_id):
@@ -195,17 +198,17 @@ def _aggregate_demand_by_market(
             f"demand_records[{idx}].demand_kg",
         )
 
-        entry = grouped.setdefault(market_id, {"price_sum": 0.0, "demand_sum": 0.0, "count": 0.0})
+        entry = grouped.setdefault(market_id, {"price_sum": 0.0, "demand_sum": Fraction(0), "count": 0})
         entry["price_sum"] += price
-        entry["demand_sum"] += demand
-        entry["count"] += 1.0
+        entry["demand_sum"] += Fraction(str(demand))
+        entry["count"] += 1
 
     result: dict[str, dict[str, float]] = {}
     for market_id, entry in grouped.items():
         count = entry["count"]
         result[market_id] = {
-            "price_per_kg": round(entry["price_sum"] / count, 4),
-            "demand_kg": round(entry["demand_sum"] / count, 4),
+            "price_per_kg": entry["price_sum"] / count,
+            "demand_kg": int(entry["demand_sum"] * SCALE / count) / SCALE,
         }
     return result
 
@@ -219,6 +222,8 @@ def rank_markets(
     demand_records: Sequence[Mapping[str, Any]],
     crop_info: Mapping[str, Any],
     weights: Mapping[str, float] | None = None,
+    *,
+    exclusions: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Rank candidate markets by profitability, demand, freshness, and capacity.
 
@@ -238,6 +243,9 @@ def rank_markets(
         Crop dict matching ``crops.json`` contract (requires ``crop_id``, ``shelf_life_days``).
     weights:
         Optional mapping with keys ``profitability``, ``demand``, ``freshness``, ``capacity``.
+    exclusions:
+        Pass a list to collect ineligible rows before normalization. Omitting
+        it retains the original diagnostic ranking of all candidates.
 
     Returns
     -------
@@ -255,7 +263,8 @@ def rank_markets(
     _require_fields(crop_info, ("crop_id", "shelf_life_days"), "crop_info")
     if str(crop_info["crop_id"]) != crop_id:
         raise ValueError(f"crop_info.crop_id ({crop_info['crop_id']}) does not match crop_id ({crop_id}).")
-    shelf_life_days = _validate_number(crop_info["shelf_life_days"], "crop_info.shelf_life_days", allow_zero=False)
+    shelf_life_days = _validate_number(crop_info["shelf_life_days"], "crop_info.shelf_life_days",
+                                       allow_zero=exclusions is not None)
 
     if not isinstance(markets, Sequence) or isinstance(markets, (str, bytes)) or not markets:
         raise ValueError("markets must be a non-empty sequence of market records.")
@@ -284,7 +293,10 @@ def rank_markets(
             ("market_id", "cost_per_kg_per_km", "average_speed_kmph"),
             f"transport_profiles[{idx}]",
         )
-        transport_by_market[str(profile["market_id"])] = profile
+        profile_id = str(profile["market_id"])
+        if profile_id in transport_by_market:
+            raise ValueError(f"Duplicate transport profile for {profile_id}.")
+        transport_by_market[profile_id] = profile
 
     demand_by_market = _aggregate_demand_by_market(demand_records, crop_id)
 
@@ -296,7 +308,7 @@ def rank_markets(
             f"markets[{idx}]",
         )
         market_id = str(market["market_id"])
-        capacity_kg = _validate_number(market["capacity_kg"], f"markets[{idx}].capacity_kg")
+        capacity_kg = units(market["capacity_kg"]) / SCALE
 
         if market_id not in transport_by_market:
             raise ValueError(f"Missing transport profile for market_id '{market_id}'.")
@@ -325,9 +337,26 @@ def rank_markets(
             market["longitude"],
         )
         travel_time_hours = calculate_travel_time_hours(distance_km, average_speed_kmph)
-        freshness_score = calculate_freshness_score(travel_time_hours, shelf_life_days)
         unit_revenue = calculate_revenue_metrics(1.0, price_per_kg, distance_km, cost_per_kg_per_km)
 
+        if exclusions is not None:
+            reasons = []
+            if demand_kg == 0:
+                reasons.append("no_remaining_demand")
+            if capacity_kg == 0:
+                reasons.append("no_remaining_capacity")
+            distance = Fraction(str(distance_km))
+            if distance >= Fraction(str(average_speed_kmph)) * Fraction(str(shelf_life_days)) * 24:
+                reasons.append("shelf_life_exhausted")
+            if Fraction(str(price_per_kg)) <= distance * Fraction(str(cost_per_kg_per_km)):
+                reasons.append("nonpositive_net_price")
+            if reasons:
+                exclusions.append(dict(market_id=market_id, reasons=reasons, distance_km=distance_km,
+                                       travel_time_hours=travel_time_hours,
+                                       net_price_per_kg=unit_revenue["net_price_per_kg"]))
+                continue
+
+        freshness_score = calculate_freshness_score(travel_time_hours, shelf_life_days)
         candidates.append(
             {
                 "market_id": market_id,

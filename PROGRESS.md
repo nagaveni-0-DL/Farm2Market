@@ -226,6 +226,74 @@ run Flask on port 5002 with the trained artifact, build the frontend,
 stop any dev server on 5173 and run `node tests/live.mjs` in frontend.
 It starts a temporary preview and uses installed Chrome.
 
+## Phase 5A — Market allocation review
+
+Reviewed the merged feature/market-allocation contribution at a8e2710.
+The original implementation and tests were preserved. See the
+[interface review, measured scenarios and proposed API](docs/allocation_review.md).
+
+- The package exports Haversine distance, travel time, transport cost,
+  freshness and revenue helpers. rank_markets accepts farm coordinates,
+  crop ID, market rows, transport profiles, demand records, crop information
+  and optional weights. It returns a sorted list. The default score uses
+  40% normalized nonnegative net price/kg, 25% normalized demand, 20%
+  freshness and 15% normalized capacity. Distance is straight-line km.
+- allocate_harvest_greedy takes harvest kg and ranked rows, capping each
+  shipment by remaining harvest, supplied demand and capacity. The optional
+  skip_unprofitable flag defaults to false. allocate_harvest_fixed accepts
+  normalized shares or splits equally. Both return per-market shipments,
+  gross, freight, net and remaining kg. compare_allocations returns both
+  summaries and greedy-minus-fixed differences. Greedy is a heuristic.
+- Root validator passed 55,719 checks. All three crops ranked across 50
+  markets with numeric JSON and historical CSV strings. The ranker averages
+  supplied rows across dates. Historical averages must not be used as live data.
+- The test adapter used the existing Model B via predict_demand for three
+  candidates, with user-scenario prices and arrivals. Price affects revenue
+  only, not prediction. A 10,000 kg harvest was fully split across Bengaluru
+  and Kolar. A 30,000 kg harvest left 12,334.4285 kg. Simulated free capacity
+  of 100 kg per market left 700 kg of 1,000. These are synthetic scenarios.
+- All 20 teammate tests passed. The final suite had 96 passed, 2 strict
+  expected failures and no skips in 17.25 seconds. Eleven new checks passed.
+  Independent rounding can overallocate in both strategies. A 2 kg equal
+  split reported 2.0001 kg. The deployed model checksum was unchanged.
+- Phase 5B needs an adapter from planner to one forecast per market, then
+  ranking, allocation and a surplus handoff. Agree remaining demand and
+  shared capacity accounting, loss and expiry rules, and quantity precision
+  first. Existing arrivals do not automatically reduce either limit, and
+  expired markets can receive allocations. No unified endpoint was added.
+
+## Phase 5B — Backend harvest analysis
+
+Implemented [analyze_harvest](backend/services/harvest_service.py) as a Python
+service. See the [contract](docs/data_contract.md#harvest-analysis-service)
+and [measured comparison](docs/allocation_review.md#phase-5b-implementation).
+No HTTP endpoint or frontend changes. No reservations or buyer matching.
+
+- Integer 0.0001 kg units replace row rounding. Reject excess harvest
+  precision, floor remaining limits, distribute fixed target remainders by
+  largest fraction then ascending market ID. Capped shares stay unallocated.
+  Both prior expected failures now pass.
+- The transport loader validates unique references, coverage, speeds and
+  rates. Historical synthetic prices and arrivals use medians strictly before
+  the date, within crop by market/season, market, district/season, district,
+  then all markets. Record scope, count, level and field overrides. Missing
+  estimates exclude a market. Resource failures remain distinct.
+- Load Model B once and predict in a batch without price. Subtract only
+  explicit demand met and daily capacity usage, never expected arrivals.
+  Missing commitments default to zero with disclosure. Exclude exhausted
+  limits, travel at least as long as remaining life and nonpositive net
+  price before normalization. Preserve 40/25/20/15 profitability, demand,
+  freshness and capacity weights. Greedy and fixed share eligible limits.
+- All 50 markets qualified for the 2026-10-05 Kolar Tomato simulation.
+  For 10,000 kg, greedy net after transport was INR 324,429.1853 versus
+  INR 273,327.3430 fixed. For 300,000 kg the respective balances were
+  15,193.2639 and 22,481.4161 kg. The handoff carries the greedy balance,
+  crop ID/name, date, farm and remaining shelf life.
+- Full suite passed 125 tests in 9.66 seconds with zero skips or expected
+  failures. Dataset and deployed model SHA-256 values remained unchanged.
+  Synthetic estimates are not live availability. Haversine travel and cost
+  estimates are simplified. Weighted greedy ranking has no optimality guarantee.
+
 ## Pending work and dependencies
 - Connect allocation, transport, surplus and buyer views once their services
   and contracts are available. Real-world evaluation requires independent data.

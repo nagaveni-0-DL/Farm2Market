@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from backend.allocation.quantities import SCALE, fixed_targets, units
+
 from backend.allocation.market_ranking import (
     _require_fields,
     _validate_number,
@@ -53,8 +55,8 @@ def _build_allocation_record(market: Mapping[str, Any], allocated_kg: float) -> 
         "market_id": str(market["market_id"]),
         "market_name": str(market.get("market_name", market["market_id"])),
         "allocated_kg": allocated,
-        "demand_kg": round(float(market["demand_kg"]), 4),
-        "capacity_kg": round(float(market["capacity_kg"]), 4),
+        "demand_kg": units(market["demand_kg"]) / SCALE,
+        "capacity_kg": units(market["capacity_kg"]) / SCALE,
         "gross_revenue": metrics["gross_revenue"],
         "transport_cost": metrics["transport_cost"],
         "net_revenue": metrics["net_revenue"],
@@ -63,21 +65,22 @@ def _build_allocation_record(market: Mapping[str, Any], allocated_kg: float) -> 
 
 def _summarize_allocation(
     strategy: str,
-    harvest_kg: float,
+    harvest_units: int,
     allocations: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Aggregate per-market allocations into a strategy summary dictionary."""
-    total_allocated = round(sum(item["allocated_kg"] for item in allocations), 4)
-    unallocated = round(max(0.0, harvest_kg - total_allocated), 4)
+    total_allocated = sum(units(item["allocated_kg"], harvest=True) for item in allocations)
+    if total_allocated > harvest_units:
+        raise ArithmeticError("Allocation exceeds harvest.")
     total_gross = round(sum(item["gross_revenue"] for item in allocations), 4)
     total_transport = round(sum(item["transport_cost"] for item in allocations), 4)
     total_net = round(sum(item["net_revenue"] for item in allocations), 4)
 
     return {
         "strategy": strategy,
-        "harvest_kg": round(harvest_kg, 4),
-        "total_allocated_kg": total_allocated,
-        "unallocated_kg": unallocated,
+        "harvest_kg": harvest_units / SCALE,
+        "total_allocated_kg": total_allocated / SCALE,
+        "unallocated_kg": (harvest_units - total_allocated) / SCALE,
         "total_gross_revenue": total_gross,
         "total_transport_cost": total_transport,
         "total_net_revenue": total_net,
@@ -96,7 +99,7 @@ def allocate_harvest_greedy(
     Markets are processed in the order provided by ``ranked_markets``. For each
     market, allocation is capped at ``min(remaining_harvest, demand_kg, capacity_kg)``.
     """
-    total_harvest = _validate_number(harvest_kg, "harvest_kg")
+    total_harvest = units(harvest_kg, harvest=True)
     _validate_markets_for_allocation(ranked_markets)
 
     remaining = total_harvest
@@ -118,10 +121,9 @@ def allocate_harvest_greedy(
                 allocations.append(_build_allocation_record(market, 0.0))
                 continue
 
-        max_market_intake = min(float(market["demand_kg"]), float(market["capacity_kg"]))
-        allocated = min(remaining, max(0.0, max_market_intake))
-        remaining = max(0.0, remaining - allocated)
-        allocations.append(_build_allocation_record(market, allocated))
+        allocated = min(remaining, units(market["demand_kg"]), units(market["capacity_kg"]))
+        remaining -= allocated
+        allocations.append(_build_allocation_record(market, allocated / SCALE))
 
     return _summarize_allocation("greedy", total_harvest, allocations)
 
@@ -138,18 +140,17 @@ def allocate_harvest_fixed(
     ``harvest_kg``, capped by ``min(demand_kg, capacity_kg)``. Any excess beyond a
     market's limit becomes unallocated surplus.
     """
-    total_harvest = _validate_number(harvest_kg, "harvest_kg")
+    total_harvest = units(harvest_kg, harvest=True)
     _validate_markets_for_allocation(markets)
 
     market_ids = [str(m["market_id"]) for m in markets]
 
     if fixed_shares is None:
-        equal_share = 1.0 / len(markets)
-        normalized_shares = {market_id: equal_share for market_id in market_ids}
+        raw_shares = dict.fromkeys(market_ids, 1)
     else:
         if not isinstance(fixed_shares, Mapping):
             raise ValueError("fixed_shares must be a mapping of market_id to share.")
-        unknown_ids = [mid for mid in fixed_shares if str(mid) not in market_ids]
+        unknown_ids = [str(mid) for mid in fixed_shares if mid not in market_ids]
         if unknown_ids:
             raise ValueError(f"fixed_shares contains unknown market_id(s): {', '.join(unknown_ids)}.")
 
@@ -158,21 +159,13 @@ def allocate_harvest_fixed(
             raw_val = fixed_shares.get(market_id, 0.0)
             raw_shares[market_id] = _validate_number(raw_val, f"fixed_shares[{market_id}]")
 
-        share_sum = sum(raw_shares.values())
-        if share_sum <= 0.0:
-            raise ValueError("Sum of fixed_shares must be greater than zero.")
-        normalized_shares = {mid: val / share_sum for mid, val in raw_shares.items()}
-
-    remaining_harvest = total_harvest
+    targets = fixed_targets(total_harvest, raw_shares)
     allocations: list[dict[str, Any]] = []
 
     for market in markets:
         market_id = str(market["market_id"])
-        target_kg = total_harvest * normalized_shares[market_id]
-        max_market_intake = min(float(market["demand_kg"]), float(market["capacity_kg"]))
-        allocated = min(remaining_harvest, target_kg, max(0.0, max_market_intake))
-        remaining_harvest = max(0.0, remaining_harvest - allocated)
-        allocations.append(_build_allocation_record(market, allocated))
+        allocated = min(targets[market_id], units(market["demand_kg"]), units(market["capacity_kg"]))
+        allocations.append(_build_allocation_record(market, allocated / SCALE))
 
     return _summarize_allocation("fixed", total_harvest, allocations)
 
@@ -184,7 +177,16 @@ def compare_allocations(
     *,
     skip_unprofitable: bool = False,
 ) -> dict[str, Any]:
-    """Compare fixed allocation against optimized greedy allocation."""
+    """Compare fixed against greedy. Keep the legacy 'optimized' response key."""
+    if isinstance(ranked_markets, (list, tuple)) and not ranked_markets:
+        total = units(harvest_kg, harvest=True)
+        return {
+            "fixed": _summarize_allocation("fixed", total, []),
+            "optimized": _summarize_allocation("greedy", total, []),
+            "comparison": dict.fromkeys(("allocated_kg_diff", "unallocated_surplus_diff",
+                                         "gross_revenue_diff", "transport_cost_diff",
+                                         "net_revenue_diff"), 0.0),
+        }
     fixed_result = allocate_harvest_fixed(harvest_kg, ranked_markets, fixed_shares=fixed_shares)
     greedy_result = allocate_harvest_greedy(
         harvest_kg,

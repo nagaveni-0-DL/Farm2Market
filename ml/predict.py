@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from ml.preprocessing import DEMAND_INPUTS, validate_data
@@ -29,7 +30,17 @@ def predict_demand(record, model_path=MODEL_PATH):
     """Return kilograms. Supply all dataset fields except demand_kg."""
     if not isinstance(record, Mapping):
         raise ValueError("Expected a single prediction record")
-    inputs = validate_data(pd.DataFrame([record]), training=False)
+    return predict_batch([record], model_path)[0]
+
+
+def predict_batch(records, model_path=MODEL_PATH):
+    """Validate complete API inputs and predict in row order with one Model B load."""
+    if not records or not all(isinstance(row, Mapping) for row in records):
+        raise ValueError("Expected a nonempty list of prediction records")
+    inputs = validate_data(pd.DataFrame(records), training=False)
     pipeline = load_model(model_path)
     # Keep the price field in the public contract only.
-    return float(pipeline.predict(inputs[DEMAND_INPUTS])[0])
+    predictions = np.asarray(pipeline.predict(inputs[DEMAND_INPUTS]), dtype=float)
+    if predictions.shape != (len(inputs),) or not np.isfinite(predictions).all() or (predictions < 0).any():
+        raise ModelLoadError("Invalid demand model output")
+    return predictions.tolist()

@@ -9,6 +9,7 @@ from werkzeug.exceptions import ServiceUnavailable
 from ml.preprocessing import CROPS, MARKET_DISTRICTS
 
 SHELF_LIFE_DAYS = {"C001": 7, "C002": 30, "C003": 21}
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def market_name(market_id):
@@ -48,3 +49,28 @@ def read_catalogue(directory, kind):
     except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
         raise ServiceUnavailable(f"The {kind} catalogue is unavailable or invalid.") from exc
     return rows
+
+
+def load_transport(market_ids, required_ids):
+    """Check references against the full catalogue, coverage against the selection."""
+    try:
+        rows = json.loads((DATA_DIR / "transport.json").read_text(encoding="utf-8-sig"))
+        if not isinstance(rows, list):
+            raise ValueError
+        seen = set()
+        for row in rows:
+            key = row["market_id"]
+            if key not in market_ids or key in seen:
+                raise ValueError
+            seen.add(key)
+            for field in ("cost_per_kg_per_km", "average_speed_kmph"):
+                value = row[field]
+                if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+                    raise ValueError
+            if row["average_speed_kmph"] == 0:
+                raise ValueError
+        if not set(required_ids).issubset(seen):
+            raise ValueError
+        return rows
+    except (OSError, KeyError, ValueError, TypeError, OverflowError) as exc:
+        raise ServiceUnavailable("Transport profiles are missing or invalid.") from exc
