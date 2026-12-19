@@ -1,8 +1,8 @@
 ﻿# Farm2Market
 
 Farm2Market aims to help farmers allocate harvests across markets and reduce
-surplus. The current project contains a Flask health endpoint and a React
-starter. Allocation, surplus management and model training are planned.
+surplus. The React dashboard connects to Flask for catalogues and demand
+estimates. Final model training, allocation and surplus services are pending.
 
 **Data disclosure** — Development and testing will use synthetic data.
 No dataset has been generated yet. Future examples will represent simulated
@@ -20,11 +20,11 @@ conditions and should not be treated as observed market outcomes.
 | Path | Purpose |
 | --- | --- |
 | backend/ | Flask app, pinned requirements, routes and services |
-| frontend/ | React starter, Vite configuration and npm lockfile |
+| frontend/ | React dashboard, browser checks and Vite configuration |
 | data/ | Synthetic dataset documentation and future datasets |
 | ml/models/ | Local model artifacts, excluded from Git |
 | tests/ | Backend tests |
-| docs/ | Future project documentation |
+| docs/ | Data contract and API examples |
 | PROGRESS.md | Decisions, responsibilities, tests and open work |
 
 ## Local setup on Windows
@@ -46,30 +46,36 @@ Set-Location ..
 Start Flask in one terminal from the repository root.
 
 ```powershell
-.\.venv\Scripts\python.exe backend/app.py
+.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002
 ```
 
-Open [the health endpoint](http://127.0.0.1:5000/api/health).
+Open [the health endpoint](http://127.0.0.1:5002/api/health).
 The expected HTTP 200 response is `{"status":"ok","project":"Farm2Market"}`.
 
 Start Vite in a second terminal from the repository root.
 
 ```powershell
 Set-Location frontend
-npm.cmd run dev
+npm.cmd run dev -- --port 5173 --strictPort
 ```
 
 Open the local URL printed by Vite, usually http://localhost:5173.
-The starter page runs independently of the API.
+The dashboard uses http://127.0.0.1:5002 by default. To override this,
+copy `frontend/.env.example` to `frontend/.env.local`, edit the URL and
+restart Vite. Missing services are shown on the overview.
 
 ## Verify the setup
 
-From the repository root, run the health test and production build.
+From the repository root, run the tests and production build.
+The final browser check requires installed Chrome and a free port 4173.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests
+.\.venv\Scripts\python.exe -I -m pytest -o pythonpath=. -q tests
 Set-Location frontend
+npm.cmd run lint
+npm.cmd test
 npm.cmd run build
+npm.cmd run test:browser
 ```
 
 Vite writes the production bundle to `frontend/dist/`.

@@ -57,8 +57,8 @@ or validate transport and buyer records.
 ## Local API
 
 From the repository root run
-`.\.venv\Scripts\python.exe -m flask --app backend.app run`.
-The base URL is http://127.0.0.1:5000. Local Vite origins on localhost
+`.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002`.
+The base URL is http://127.0.0.1:5002. Local Vite origins on localhost
 and 127.0.0.1 at port 5173 are allowed by CORS.
 
 ### GET /api/health

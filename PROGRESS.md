@@ -72,7 +72,7 @@ From the repository root in PowerShell, run
 Run from the repository root in PowerShell, using separate terminals.
 
 ```powershell
-.\.venv\Scripts\python.exe -m flask --app backend.app run
+.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002
 .\.venv\Scripts\python.exe -I -m pytest -o pythonpath=. -q tests
 ```
 
@@ -92,10 +92,56 @@ Run from the repository root in PowerShell, using separate terminals.
 - Phase 2 does not consume transport or buyer records. Their counts and
   cross-file references remain to be checked when the datasets arrive.
 
+## Phase 3 — React dashboard
+
+- App provides responsive hash navigation and a status refresh button.
+  Overview shows connectivity, crop and market catalogue availability and
+  model status. The API only exposes status for these resources.
+- Workspace uses shared Field and Choice controls. Harvest planner stores
+  one saved harvest in sessionStorage for the current browser tab. Clear
+  harvest removes it. Saving again replaces it. No allocation request is sent.
+- Demand forecast uses catalogue names and IDs and derives month and season
+  from the selected date. Only the ten forecast fields go to POST /api/predict.
+  Farm coordinates, harvest quantity and the target stay out of the payload.
+  Estimates require a successful synthetic response.
+- Details contains About and four pending views for allocation, transport,
+  surplus and alternative buyers. Charts await meaningful data.
+- The central API service reads VITE_API_BASE_URL with a default of
+  http://127.0.0.1:5002. It uses GET /api/health, /api/crops, /api/markets
+  and /api/model/status. See frontend/.env.example for overrides.
+- Installed lucide-react 1.94.0, @fontsource-variable/manrope 5.3.2 and
+  development-only playwright-core 1.66.1 in frontend.
+
+Start from the repository root in separate PowerShell terminals.
+
+```powershell
+# Terminal 1
+.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002
+
+# Terminal 2
+Set-Location frontend
+npm.cmd run dev -- --port 5173 --strictPort
+```
+
+Open http://localhost:5173. Run npm.cmd ci in frontend first on a fresh checkout.
+
+### Verification
+
+- All 61 backend and ML tests passed in 5.65 seconds.
+- Frontend lint, three Node tests and the Vite production build passed.
+- After building, npm.cmd run test:browser used installed Chrome and a
+  local preview on port 4173. All eight views passed navigation and overflow
+  checks at 320, 390, 820 and 1366 pixels. Checks covered offline and missing
+  resources, planner validation and persistence, exact prediction fields,
+  a successful synthetic estimate and HTTP 400, 415, 503 and 500.
+  Responses were intercepted in an isolated test browser. Live integration
+  with the final data and model remains pending.
+
 ## Pending work and dependencies
 
 - Await the five final datasets and verify actual catalogue and CSV consistency.
 - The ML team can then run `.\.venv\Scripts\python.exe -m ml.train_model`.
   Review the synthetic holdout metrics and keep `ml/models/demand.joblib`
   local. No final model or real-world accuracy estimate exists.
-- Frontend integration, allocation and surplus management remain separate.
+- Connect allocation, transport, surplus and buyer views once their services
+  and contracts are available. Recheck forecasts with live Flask and final data.
