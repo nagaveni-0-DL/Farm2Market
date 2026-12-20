@@ -1,0 +1,102 @@
+.report { display: grid; gap: 18px; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums }
+.report h3, .report .actions { margin: 0 }
+.harvest-head { background: linear-gradient(100deg,var(--hero) 38%,transparent 85%), var(--hero) url('./assets/valley.svg') right bottom / auto 125% no-repeat;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px; border-radius: 20px }
+.harvest-head h2 { margin: 8px 0; font-size: clamp(24px, 3vw, 36px); letter-spacing: -1px }
+.harvest-head p { color: var(--forest); font-weight: 700 }
+.metrics, .pair { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px }
+.pair { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.metrics .card { padding: 18px; font-size: 13px; font-weight: 650; overflow-wrap: anywhere }
+.metrics strong { display: block; font-size: clamp(18px,1.5vw,24px); margin-top: 8px; letter-spacing: -.6px }
+.metrics a:hover { background: var(--mist); border-color: var(--sage) }
+.overview .metrics .card:last-child { grid-column: span 2; background: var(--forest); color: var(--surface) }
+.bar { margin-top: 16px; font-size: 13px }
+.bar > div:first-child { display:flex; flex-wrap: wrap; justify-content: space-between; gap: 5px }
+.track { margin-top: 6px; height: 10px; border-radius: 6px; overflow: hidden; background: var(--mist) }
+.track div { background: var(--leaf); height: 100%; border-radius: inherit }
+.bar:nth-of-type(2) .track div { background: var(--gold) }
+.bar:nth-of-type(3) .track div { background: var(--olive) }
+.scroll { overflow: auto; max-height: 65vh; margin-top: 15px }
+table { font-size: 13px; width: 100%; border-spacing: 0; text-align: right }
+th, td { padding: 13px 9px; border-bottom: 1px solid var(--line) }
+th:first-child { text-align: left }
+th small { display: block; font-size: 11px; margin-top: 4px }
+thead th { position: sticky; top: 0; background: var(--mist); font-size: 12px }
+tbody tr:hover { background: var(--cream) }
+.report summary, .plot a { font-size: 14px; font-weight: 750; cursor: pointer }
+.report .card p { margin-top: 10px }
+.plot img { padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; width: 100%; max-width: 900px; margin: 16px auto }
+@media(max-width: 1120px) {
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 760px) {
+  .pair { grid-template-columns: minmax(0,1fr) }
+  .report .card { padding: 15px }
+  .metrics { gap: 12px }
+  .harvest-head { display: grid; padding: 20px; background-size: cover, auto 70%; background-image: linear-gradient(var(--hero) 40%,transparent),url('./assets/valley.svg') }
+  .harvest-head p { background: var(--hero); border-radius: 6px }
+  .scroll { max-height: none; overflow: visible }
+  table, tbody, tr, th { display: block }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  tbody th { background: var(--mist); margin-top: 14px }
+  td { display: flex; justify-content: space-between; gap: 8px; padding: 8px 4px; overflow-wrap: anywhere }
+  td::before { content: attr(data-label); text-align: left; font-weight: 650; color: var(--muted) }
+}
+
+/* Keep financial figures together and use the whole row for delivery and surplus. */
+.estimate, .buyer-note { border-left: 4px solid var(--gold); padding: 2px 14px; margin: 0 }
+.metrics .card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px }
+.metrics strong { margin-top: 0; font-size: clamp(20px,1.6vw,26px); line-height: 1.35 }
+.transport .metrics, .surplus .metrics { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.transport .metrics .card:last-child { background: var(--forest); color: var(--surface) }
+.surplus .metrics .card:nth-child(2) { background: var(--honey); color: var(--ochre) }
+.surplus .metrics .card:nth-child(2) strong { font-size: 18px }
+.surplus .metrics .card:last-child { background: var(--mist); border-color: var(--sage) }
+.overview .metrics .card:last-child strong, .transport .metrics .card:last-child strong { color: var(--surface); font-size: clamp(23px,2vw,30px) }
+.overview .metrics .card:last-child span, .transport .metrics .card:last-child span { color: var(--gold) }
+.share { font-size: 14px; color: var(--muted); white-space: nowrap }
+.track { height: 12px }
+.track div { box-shadow: inset 0 0 0 1px var(--leaf) }
+.bar:nth-of-type(2) .track div { box-shadow: inset 0 0 0 1px var(--ochre) }
+.shipment { border-top: 4px solid var(--leaf) }
+.shipment h3 { font-size: 21px; margin: 6px 0 16px }
+.shipment small { color: var(--leaf); font-weight: 750 }
+.shipment .send, .shipment dl div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px }
+.shipment .send { background: var(--mist); color: var(--forest); font-weight: 700; padding: 12px; border-radius: 10px }
+.send strong { font-size: 22px }
+.shipment dl { margin: 10px 0 0; display: block }
+.shipment dl div { background: transparent; padding: 11px 4px; font-size: 15px; border-bottom: 1px solid var(--line); border-radius: 0 }
+.shipment dd { font-size: 16px; font-weight: 750; color: var(--forest) }
+.shipment dl div:nth-child(4) { font-weight: 750; color: var(--forest); background: var(--cream); padding-inline: 8px }
+.shipment dl div:last-child { border: none; padding-bottom: 0 }
+.transport td:nth-child(7) { color: var(--forest); font-weight: 800; background: var(--mist) }
+.ledger h3, .chart h3, .plot h3 { font-size: 19px }
+.ledger table { font-size: 14px }
+.plot { display: flex; flex-direction: column; gap: 8px }
+.plot a { display: block; margin-top: auto; color: var(--forest) }
+.plot a span { display: inline-block; padding: 12px 14px; background: var(--mist); border-radius: 10px }
+.plot a:hover span { background: var(--sage) }
+.plot:focus-within, .shipment:hover, .plot:hover { border-color: var(--leaf); box-shadow: 0 6px 16px var(--lift) }
+.report details.card { padding-block: 10px }
+.report summary { font-size: 16px }
+.report summary:hover { color: var(--leaf) }
+@media(min-width:1121px) {
+  .overview .metrics { grid-template-columns: repeat(12,minmax(0,1fr)) }
+  .overview .metrics .card { grid-column: span 3 }
+  .overview .metrics .card:nth-child(n+5) { grid-column: span 4 }
+  .overview .metrics a strong { font-size: clamp(17px,1.45vw,24px) }
+  .performance { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .performance > :not(.plot) { grid-column: 1/-1 }
+}
+@media(max-width:900px) {
+  .transport .metrics, .surplus .metrics { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .transport .metrics .card:last-child { grid-column: 1/-1 }
+}
+@media(max-width:600px) {
+  .report .metrics { grid-template-columns: minmax(0,1fr) }
+  .overview .metrics .card:last-child { grid-column: auto }
+  .metrics .card { gap: 6px }
+  .plot img { padding: 0 }
+  .transport tbody th { padding: 14px; border-radius: 10px 10px 0 0 }
+  .transport td:nth-child(7) { padding-inline: 6px }
+}

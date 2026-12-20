@@ -152,7 +152,30 @@ activemq-data/
 # Environments
 .env
 .env.local
+.env.*
+!.env.example
+!.env.*.example
 node_modules/
+
+# Local credentials and private keys
+credentials.json
+secrets.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Browser test output, Vite cache and temporary files
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+.vite/
+*.tmp
+*.temp
 
 # Serialized models
 *.joblib

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" font-family="Arial, sans-serif" role="img">
+<title>Forecast error on the same holdout — synthetic data</title>
+<rect x="0" y="0" width="900.00" height="510.00" fill="#fafbf6"/>
+<text x="32" y="40" font-size="24" text-anchor="start" fill="#163a32">Forecast error on the same holdout</text>
+<text x="32" y="66" font-size="14" text-anchor="start" fill="#163a32">Synthetic data  /  Lower is better. Baseline uses the training mean. A includes price. B excludes price.</text>
+<text x="32" y="105" font-size="18" text-anchor="start" fill="#163a32">MAE (kg)</text>
+<text x="32" y="144" font-size="14" text-anchor="start" fill="#163a32">Baseline</text>
+<rect x="130" y="125" width="630.00" height="26.00" fill="#758397"/>
+<text x="773.0" y="144" font-size="14" text-anchor="start" fill="#163a32">1,203.03</text>
+<text x="32" y="189" font-size="14" text-anchor="start" fill="#163a32">Model A</text>
+<rect x="130" y="170" width="497.93" height="26.00" fill="#b86524"/>
+<text x="640.9345985004911" y="189" font-size="14" text-anchor="start" fill="#163a32">950.84</text>
+<text x="32" y="234" font-size="14" text-anchor="start" fill="#163a32">Model B</text>
+<rect x="130" y="215" width="508.75" height="26.00" fill="#10745a"/>
+<text x="651.7492361951256" y="234" font-size="14" text-anchor="start" fill="#163a32">971.49</text>
+<text x="32" y="301" font-size="18" text-anchor="start" fill="#163a32">RMSE (kg)</text>
+<text x="32" y="340" font-size="14" text-anchor="start" fill="#163a32">Baseline</text>
+<rect x="130" y="321" width="630.00" height="26.00" fill="#758397"/>
+<text x="773.0" y="340" font-size="14" text-anchor="start" fill="#163a32">1,515.16</text>
+<text x="32" y="385" font-size="14" text-anchor="start" fill="#163a32">Model A</text>
+<rect x="130" y="366" width="492.43" height="26.00" fill="#b86524"/>
+<text x="635.4287967151186" y="385" font-size="14" text-anchor="start" fill="#163a32">1,184.30</text>
+<text x="32" y="430" font-size="14" text-anchor="start" fill="#163a32">Model B</text>
+<rect x="130" y="411" width="503.87" height="26.00" fill="#10745a"/>
+<text x="646.873484359898" y="430" font-size="14" text-anchor="start" fill="#163a32">1,211.83</text>
+</svg>
