@@ -2,11 +2,12 @@
 
 import json
 import math
+import re
 from pathlib import Path
 
 from werkzeug.exceptions import ServiceUnavailable
 
-from ml.preprocessing import CROPS, MARKET_DISTRICTS
+from ml.preprocessing import CROPS, DISTRICTS, MARKET_DISTRICTS
 
 SHELF_LIFE_DAYS = {"C001": 7, "C002": 30, "C003": 21}
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -19,6 +20,26 @@ def market_name(market_id):
 
 
 def validate_row(row, kind):
+    if kind == "buyers":
+        key = row["buyer_id"]
+        if not re.fullmatch(r"B[0-9]{3}", key) or key == "B000":
+            raise ValueError("Invalid buyer ID")
+        if not isinstance(row["buyer_name"], str) or not row["buyer_name"].strip():
+            raise ValueError("Invalid buyer name")
+        if row["buyer_type"] not in ("Restaurant", "Wholesaler", "Processing Unit"):
+            raise ValueError("Invalid buyer type")
+        if row["district"] not in DISTRICTS:
+            raise ValueError("Invalid district")
+        accepted = row["accepted_crop_ids"]
+        if (not isinstance(accepted, list) or not accepted or len(set(accepted)) != len(accepted)
+                or not set(accepted) <= CROPS.keys()):
+            raise ValueError("Invalid accepted crops")
+        for field, low, high in (("latitude", -90, 90), ("longitude", -180, 180),
+                                 ("price_per_kg", 0, math.inf), ("capacity_kg", 0, math.inf)):
+            value = row[field]
+            if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+                raise ValueError(f"Invalid {field}")
+        return key
     if kind == "crops":
         key = row["crop_id"]
         days = row["shelf_life_days"]

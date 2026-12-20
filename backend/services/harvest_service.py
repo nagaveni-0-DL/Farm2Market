@@ -1,4 +1,4 @@
-"""Backend-only harvest analysis. No inventory reservations or surplus actions."""
+"""Backend-only harvest and surplus recommendations. No inventory reservations."""
 
 from datetime import date
 
@@ -9,6 +9,7 @@ from backend.allocation.market_ranking import _validate_number
 from backend.allocation.quantities import remaining_kg, units
 from backend.services import data_service
 from backend.services.market_estimates import FIELDS, historical_inputs
+from backend.services.surplus_service import SurplusConfig, analyze_surplus, combined_summary
 from ml import predict
 from ml.preprocessing import DISTRICTS, SEASON_BY_MONTH
 from ml.train_model import MODEL_PATH
@@ -112,8 +113,8 @@ def _forecast(day, crop, inputs):
     return records, excluded
 
 
-def analyze_harvest(request):
-    """Return both strategies and a greedy surplus handoff. See docs/data_contract.md."""
+def analyze_harvest(request, *, surplus_config=SurplusConfig()):
+    """Return both primary strategies and buyer recommendations for the greedy balance."""
     crops = {row["crop_id"]: row for row in data_service.read_catalogue(data_service.DATA_DIR, "crops")}
     markets = {row["market_id"]: row for row in data_service.read_catalogue(data_service.DATA_DIR, "markets")}
     if not crops or not markets:
@@ -150,10 +151,13 @@ def analyze_harvest(request):
     harvest = dict(crop_id=crop["crop_id"], crop_name=crop["crop_name"], harvest_date=day.isoformat(),
                    farm={k: farm[k] for k in ("latitude", "longitude", "district")},
                    remaining_shelf_life_days=life)
+    handoff = dict(harvest, unallocated_kg=balance)
+    surplus = analyze_surplus(handoff, request["harvest_kg"], profiles, surplus_config)
     return {
         "status": status, "synthetic_data": True, "warnings": warnings,
         "harvest": dict(harvest, harvest_kg=request["harvest_kg"]),
         "market_inputs": inputs, "ranked_markets": ranked, "excluded_markets": excluded,
         "greedy": greedy, "fixed": comparison["fixed"], "comparison": comparison["comparison"],
-        "unallocated_kg": balance, "surplus_input": dict(harvest, unallocated_kg=balance),
+        "unallocated_kg": balance, "surplus_input": handoff,
+        "surplus": surplus, "combined_summary": combined_summary(greedy, surplus),
     }

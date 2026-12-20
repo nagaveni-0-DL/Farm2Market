@@ -2,8 +2,9 @@
 
 Farm2Market aims to help farmers allocate harvests across markets and reduce
 surplus. The React dashboard connects to Flask for catalogues and demand
-estimates. The demand estimator uses Model B without price. Allocation and
-surplus services are pending.
+estimates. Model B excludes price from demand estimation. The Python backend
+can also recommend primary markets and alternative buyers for surplus.
+Those recommendations have no HTTP endpoint or frontend integration yet.
 
 **Data disclosure** — The five [submitted datasets](data/README.md) are
 synthetic. Their simulation assumptions and limitations are documented there.
@@ -60,6 +61,27 @@ the shortage-derived price signal and saves to the ignored local path
 importance. Test R² was 0.348 on synthetic data only. See the
 [evaluation report](reports/demand/README.md) for errors and limitations.
 Price remains required for API compatibility and future revenue calculations.
+
+## Simulate harvest and surplus allocation
+
+With the saved Model B present, run the following in Python from the repository root.
+
+```python
+from backend.services.harvest_service import analyze_harvest
+
+result = analyze_harvest({
+    "crop_id": "C001", "harvest_date": "2026-10-05", "harvest_kg": 300000,
+    "remaining_shelf_life_days": 3,
+    "farm": {"district": "Kolar", "latitude": 13.1367, "longitude": 78.1292},
+})
+print(result["combined_summary"])
+print(result["surplus"]["allocations"])
+```
+
+The original `unallocated_kg` is the balance after primary markets.
+Use `combined_summary.final_unallocated_kg` for the balance after buyer
+recommendations. These are synthetic estimates without confirmed sales or
+reservations. See the [simulation contract](docs/data_contract.md#surplus-and-alternative-buyers).
 
 ## Run locally
 

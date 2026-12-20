@@ -294,6 +294,48 @@ No HTTP endpoint or frontend changes. No reservations or buyer matching.
   Synthetic estimates are not live availability. Haversine travel and cost
   estimates are simplified. Weighted greedy ranking has no optimality guarantee.
 
+## Phase 6 — Surplus and alternative buyers
+
+The Python harvest service now passes only the original greedy balance to
+`analyze_surplus`. Primary results, handoff and fixed comparison are preserved.
+See the [contract](docs/data_contract.md#surplus-and-alternative-buyers) for
+configuration and response fields. No new route, frontend or booking action.
+
+- Configurable simulated risk is none for no surplus, expired at zero days,
+  high through day 1, medium through day 3 and low thereafter.
+- The catalogue reader validates buyer identity, accepted crops, types,
+  districts, coordinates, prices and capacity for all 25 synthetic buyers.
+  There are no buyer transport profiles. The configurable defaults use
+  market profile medians of 0.0271 INR/kg/km and 35.5 km/h.
+- Exclude incompatible crops, exhausted capacity, transit at least as long
+  as remaining life and nonpositive returns. Sort by highest unit net, then
+  highest freshness, shortest distance and ascending buyer ID. Greedily cap
+  each shipment at available surplus and floored daily capacity in 0.0001 kg
+  units. Each recommendation assumes full buyer capacity and direct travel.
+  No verified orders, buyer freight rates or road routes are available.
+- The combined summary adds primary greedy and buyer revenue and freight
+  once. Zero surplus skips buyer matching. Percentages use harvest for the
+  initial surplus and initial surplus for recovery.
+
+### Verified scenarios
+
+Model B, all 50 markets, C001 Tomato, 2026-10-05, Kolar farm at
+13.1367, 78.1292, three days remaining. No overrides or declared commitments.
+Values below are synthetic recommendations. Amounts are INR and weights kg.
+
+| Harvest | Primary | Initial surplus | Buyers | Final balance | Combined gross | Freight | Combined net |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 | 10,000 | 0 | 0 | 0 | 331,390.5380 | 6,961.3527 | 324,429.1853 |
+| 300,000 | 284,806.7361 | 15,193.2639 | 15,193.2639 | 0 | 9,253,418.1118 | 595,518.6387 | 8,657,899.4731 |
+| 400,000 | 284,806.7361 | 115,193.2639 | 85,000 | 30,193.2639 | 12,064,671.2015 | 712,663.4888 | 11,352,007.7127 |
+
+The middle case used B008, B003 and B019, recovering 100% of surplus and
+838,669.5845 INR net after buyer freight. The largest case exhausted all
+15 eligible buyers, recovering 73.7890% and 3,532,777.8241 INR net.
+All three balances reconciled exactly. Model B and all five dataset SHA-256
+values were unchanged. The complete Python suite passed 161 tests in 8.79 s
+(125 prior and 36 new, zero skipped).
+
 ## Pending work and dependencies
-- Connect allocation, transport, surplus and buyer views once their services
-  and contracts are available. Real-world evaluation requires independent data.
+- The unified HTTP endpoint and dashboard integration remain pending.
+  Real-world evaluation requires independent data.

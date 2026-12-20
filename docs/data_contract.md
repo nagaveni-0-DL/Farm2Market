@@ -56,7 +56,7 @@ or validate transport and buyer records.
 
 ## Harvest analysis service
 
-Phase 5B is a Python service only. Import
+Harvest analysis is a Python service only. Import
 `analyze_harvest` from `backend.services.harvest_service` and pass one
 dictionary. No HTTP harvest endpoint is registered.
 
@@ -139,8 +139,98 @@ nonpositive unit margin exclude a market before normalization. If no market
 qualifies both balances equal the entire harvest. If all forecasts lack inputs
 the separate estimates_unavailable status explains why. Invalid requests
 raise ValueError. Missing or invalid catalogues, transport, history or model
-raise ServiceUnavailable with a resource-specific message. No buyer or
-surplus actions, data writes or reservations occur.
+raise ServiceUnavailable with a resource-specific message. The original
+status, fixed, greedy, comparison, unallocated_kg and surplus_input keys
+still describe the primary stage. No data writes or reservations occur.
+
+## Surplus and alternative buyers
+
+`analyze_harvest(request, *, surplus_config=SurplusConfig())` passes the
+original greedy `surplus_input`, total harvest kg and validated market
+transport profiles to `backend.services.surplus_service.analyze_surplus`.
+Only the greedy balance may be allocated to buyers. The fixed strategy is
+a comparison and never contributes quantity or revenue to the combined result.
+
+### Assessment and configuration
+
+The incoming surplus must be between zero and the harvest inclusive, with
+at most four decimal places in kg. Surplus percentage is 100 times initial
+surplus divided by harvest. Remaining days must be finite and within the
+crop's simulated shelf life. Risk describes the balance before buyer matching.
+
+| Condition in priority order | Risk |
+| --- | --- |
+| No surplus | none |
+| Zero remaining days | expired |
+| Up to 1 day | high |
+| Above 1 through 3 days | medium |
+| More than 3 days | low |
+
+These thresholds are simulation settings, not a food safety assessment.
+Supply a `SurplusConfig` from `backend.services.surplus_service` as a
+keyword argument to the Python service to change the thresholds or transport
+inputs. Require 0 ≤ high_risk_days < medium_risk_days. Both transport
+parameters are optional and independently configurable.
+
+```python
+from backend.services.surplus_service import SurplusConfig
+
+settings = SurplusConfig(high_risk_days=0.5, medium_risk_days=2,
+                         cost_per_kg_per_km=0.03, average_speed_kmph=35)
+result = analyze_harvest(request, surplus_config=settings)
+```
+
+### Catalogue, transport and ranking
+
+The 25 buyer rows contain no buyer-specific speeds or transport rates.
+Defaults are the separate medians across all 50 validated market transport
+profiles, currently 0.0271 INR/kg/km and 35.5 km/h. They remain assumptions
+even when explicitly overridden. Rates must be finite and nonnegative and
+speeds finite and positive. The response records each value and its source.
+
+Buyer IDs must be unique nonzero B-prefixed three-digit IDs. Validate names,
+types, districts, latitude and longitude bounds, nonempty unique accepted
+crop ID lists and finite nonnegative prices and capacities. Invalid buyer
+catalogues raise ServiceUnavailable when surplus requires matching.
+No-surplus cases skip the buyer catalogue and have no transport assumptions.
+
+Each buyer's daily capacity is assumed fully available in this simulation.
+Skip incompatible crops, capacity below one 0.0001 kg unit, transit time
+greater than or equal to remaining lifetime and nonpositive unit margin.
+Haversine distance is straight-line surface distance. Eligibility compares
+distance against speed × remaining days × 24 before rounding travel hours.
+Travel hours = km / speed. Freshness is the remaining fraction of shelf
+life after travel. Each shipment starts independently at the farm.
+
+Rank by descending estimated net price per kg (price minus distance × rate),
+then descending freshness, ascending distance and ascending buyer ID. Give
+each eligible buyer the lesser of remaining surplus and floored capacity
+in integer units. Skip a shipment if net revenue rounds to zero or below.
+Gross = quantity × price. Freight = quantity × km × rate. Net = gross minus
+freight. Four-decimal INR estimates omit other costs, waiting and route
+constraints. These recommendations do not confirm prices, orders or sales.
+
+### Additional result fields
+
+- `surplus` includes status (no_surplus, recovered, partial or no_eligible_buyers),
+  initial_surplus_kg, surplus_percentage, remaining_shelf_life_days,
+  spoilage_risk, eligible_buyer_count, allocated_kg, remaining_surplus_kg,
+  recovery_percentage, total_gross_revenue, total_transport_cost,
+  total_net_revenue, allocations, excluded_buyers and assumptions.
+  Recovery percentage is 100 × buyer allocation / initial surplus. Both
+  percentage calculations return zero when their denominator is zero.
+- Allocations list actual recommended shipments in priority order with
+  buyer_id, buyer_name, buyer_type, district, capacity_kg, allocated_kg,
+  distance_km, travel_time_hours, freshness_score, price_per_kg,
+  net_price_per_kg, gross_revenue, transport_cost and net_revenue.
+  Excluded buyers carry reasons (incompatible_crop, no_capacity,
+  shelf_life_exhausted or nonpositive_net_revenue). Eligible buyers left
+  unused after recovery are not exclusions.
+- `combined_summary` includes harvest_kg, primary_allocated_kg,
+  initial_surplus_kg, buyer_allocated_kg, final_unallocated_kg,
+  combined_gross_revenue, combined_transport_cost, combined_net_revenue
+  and confirmed_sales=false. The service checks that harvest equals primary
+  allocation plus buyer allocation plus final unallocated kg in integer units.
 
 ## Local API
 
