@@ -9,26 +9,31 @@ from statistics import median
 from werkzeug.exceptions import ServiceUnavailable
 
 from backend.services import data_service
-from ml.preprocessing import MARKET_DISTRICTS, SEASON_BY_MONTH
+from ml.preprocessing import CROPS, MARKET_DISTRICTS, SEASON_BY_MONTH
 
 LEVELS = ("crop_market_season", "crop_market", "crop_district_season",
           "crop_district", "crop")
 FIELDS = ("price_per_kg", "arrivals_kg")
 
 
-def historical_inputs(crop_id, analysis_date: date, markets):
+def historical_inputs(crop_id, analysis_date: date, markets, *, data_dir=None):
     """Read the CSV once. No target column is required or used."""
     season = SEASON_BY_MONTH[analysis_date.month]
     groups = defaultdict(list)
     try:
-        with (data_service.DATA_DIR / "synthetic_demand.csv").open(
+        with ((data_dir or data_service.DATA_DIR) / "synthetic_demand.csv").open(
             encoding="utf-8-sig", newline=""
         ) as stream:
             reader = csv.DictReader(stream)
             required = {"date", "crop_id", "market_id", "district", "season", *FIELDS}
-            if not required.issubset(reader.fieldnames or []):
+            headers = reader.fieldnames or []
+            if not required.issubset(headers) or len(set(headers)) != len(headers):
                 raise ValueError
+            has_rows = False
             for row in reader:
+                has_rows = True
+                if row["crop_id"] not in CROPS:
+                    raise ValueError
                 if row["crop_id"] != crop_id:
                     continue
                 day = date.fromisoformat(row["date"])
@@ -42,6 +47,8 @@ def historical_inputs(crop_id, analysis_date: date, markets):
                     raise ValueError
                 for group in ((key, row["season"]), (key,), (district, row["season"]), (district,), ()):
                     groups[group].append(values)
+            if not has_rows:
+                raise ValueError
     except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
         raise ServiceUnavailable("Demand history is missing or invalid.") from exc
 

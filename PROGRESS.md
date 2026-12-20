@@ -336,6 +336,36 @@ All three balances reconciled exactly. Model B and all five dataset SHA-256
 values were unchanged. The complete Python suite passed 161 tests in 8.79 s
 (125 prior and 36 new, zero skipped).
 
+## Phase 7 — Unified harvest analysis API
+
+Added [POST /api/analyze-harvest](docs/data_contract.md#harvest-analysis-service)
+through a dedicated Flask blueprint. It uses the application's data and model
+paths, existing validation, Model B, market and buyer services and conservation
+checks. The response includes all ranked buyers even when only a subset was
+allocated. Primary and final balances remain separate. Non-finite results
+cannot be serialized. CORS and prior routes are unchanged.
+
+The complete Python suite passed 196 tests in 10.03 s (161 existing, 35 new,
+zero skipped). Coverage includes overrides, invalid input, missing or invalid
+resources, sanitized errors, existing routes, CORS, shipment totals and revenue.
+
+Live HTTP checks used the Phase 6 C001 Kolar farm (13.1367, 78.1292),
+2026-10-05, three days left and all markets with automatic inputs. The
+existing listener at 127.0.0.1:5002 returned 404. A separate Flask instance
+on 127.0.0.2:5002 served the updated code and was stopped after testing.
+Every parsed response equalled the full direct service result. Final-run
+local round trips include reading the body and are individual observations.
+
+| Harvest kg | HTTP | ms | Primary kg | Buyer kg | Final kg | Combined net INR |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10000 | 200 | 701.22 | 10000 | 0 | 0 | 324429.1853 |
+| 300000 | 200 | 267.79 | 284806.7361 | 15193.2639 | 0 | 8657899.4731 |
+| 400000 | 200 | 273.18 | 284806.7361 | 85000 | 30193.2639 | 11352007.7127 |
+
+These are synthetic recommendations. Prices, route estimates and buyer
+availability are unconfirmed. Freight is the only deducted cost.
+
 ## Pending work and dependencies
-- The unified HTTP endpoint and dashboard integration remain pending.
+- Restart the older local server before using the default URL. Phase 8
+  dashboard integration remains pending.
   Real-world evaluation requires independent data.

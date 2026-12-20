@@ -10,6 +10,7 @@ from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
 from backend.routes.catalogue import catalogue
+from backend.routes.harvest import harvest
 from backend.routes.prediction import prediction
 from ml.train_model import MODEL_PATH
 
@@ -20,6 +21,7 @@ CORS(app, resources={r"/api/.*": {"origins": [
     "http://localhost:5173", "http://127.0.0.1:5173",
 ]}})
 app.register_blueprint(catalogue, url_prefix="/api")
+app.register_blueprint(harvest, url_prefix="/api")
 app.register_blueprint(prediction, url_prefix="/api")
 
 

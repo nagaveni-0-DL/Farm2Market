@@ -86,7 +86,7 @@ def _rank(buyers, handoff, transport):
     return eligible, excluded
 
 
-def analyze_surplus(handoff, harvest_kg, profiles, config=SurplusConfig()):
+def analyze_surplus(handoff, harvest_kg, profiles, config=SurplusConfig(), *, data_dir=None):
     """Use only unallocated_kg from the original handoff. Never book a sale."""
     total = units(harvest_kg, harvest=True)
     initial = units(handoff["unallocated_kg"], harvest=True)
@@ -105,7 +105,7 @@ def analyze_surplus(handoff, harvest_kg, profiles, config=SurplusConfig()):
         "spoilage_risk": _risk(life, config) if initial else "none",
         "allocated_kg": 0, "remaining_surplus_kg": 0, "recovery_percentage": 0,
         "total_gross_revenue": 0, "total_transport_cost": 0, "total_net_revenue": 0,
-        "allocations": [], "excluded_buyers": [], "eligible_buyer_count": 0,
+        "allocations": [], "ranked_buyers": [], "excluded_buyers": [], "eligible_buyer_count": 0,
         "assumptions": {
             "high_risk_days": config.high_risk_days, "medium_risk_days": config.medium_risk_days,
             "transport": None, "confirmed_sales": False,
@@ -119,7 +119,7 @@ def analyze_surplus(handoff, harvest_kg, profiles, config=SurplusConfig()):
     if not initial:
         return result
 
-    buyers = data_service.read_catalogue(data_service.DATA_DIR, "buyers")
+    buyers = data_service.read_catalogue(data_dir or data_service.DATA_DIR, "buyers")
     transport = _transport(profiles, config)
     result["assumptions"]["transport"] = transport
     ranked, excluded = _rank(buyers, handoff, transport)
@@ -137,6 +137,8 @@ def analyze_surplus(handoff, harvest_kg, profiles, config=SurplusConfig()):
         result["allocations"].append(dict(buyer, allocated_kg=amount / SCALE, **metrics))
         remaining -= amount
     recovered = initial - remaining
+    excluded_ids = {row["buyer_id"] for row in excluded}
+    result["ranked_buyers"] = [b for b in ranked if b["buyer_id"] not in excluded_ids]
     result.update(
         status="recovered" if not remaining else "partial" if recovered else "no_eligible_buyers",
         allocated_kg=recovered / SCALE, remaining_surplus_kg=remaining / SCALE,

@@ -62,7 +62,7 @@ def read_catalogue(directory, kind):
     path = Path(directory) / f"{kind}.json"
     try:
         rows = json.loads(path.read_text(encoding="utf-8-sig"))
-        if not isinstance(rows, list):
+        if not isinstance(rows, list) or (kind == "buyers" and not rows):
             raise ValueError
         keys = {validate_row(row, kind) for row in rows}
         if len(keys) != len(rows):
@@ -72,10 +72,10 @@ def read_catalogue(directory, kind):
     return rows
 
 
-def load_transport(market_ids, required_ids):
+def load_transport(market_ids, required_ids, *, data_dir=None):
     """Check references against the full catalogue, coverage against the selection."""
     try:
-        rows = json.loads((DATA_DIR / "transport.json").read_text(encoding="utf-8-sig"))
+        rows = json.loads(((data_dir or DATA_DIR) / "transport.json").read_text(encoding="utf-8-sig"))
         if not isinstance(rows, list):
             raise ValueError
         seen = set()

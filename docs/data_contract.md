@@ -56,9 +56,15 @@ or validate transport and buyer records.
 
 ## Harvest analysis service
 
-Harvest analysis is a Python service only. Import
-`analyze_harvest` from `backend.services.harvest_service` and pass one
-dictionary. No HTTP harvest endpoint is registered.
+Send `POST /api/analyze-harvest` with `Content-Type: application/json`.
+The response is the direct result of `backend.services.harvest_service.analyze_harvest`.
+The five required fields are `crop_id` (catalogue string), `harvest_kg`
+(nonnegative number), `harvest_date` (string), `remaining_shelf_life_days`
+(number) and `farm` (object with district string and numeric latitude
+from −90 to 90 and longitude from −180 to 180). The optional fields
+are `market_ids` (string array) and `market_inputs` (object keyed by ID).
+Use JSON numbers, never numeric strings or booleans. Unknown top-level
+fields and unknown override fields are rejected. Example with both options:
 
 ```json
 {
@@ -216,7 +222,7 @@ constraints. These recommendations do not confirm prices, orders or sales.
   initial_surplus_kg, surplus_percentage, remaining_shelf_life_days,
   spoilage_risk, eligible_buyer_count, allocated_kg, remaining_surplus_kg,
   recovery_percentage, total_gross_revenue, total_transport_cost,
-  total_net_revenue, allocations, excluded_buyers and assumptions.
+  total_net_revenue, ranked_buyers, allocations, excluded_buyers and assumptions.
   Recovery percentage is 100 × buyer allocation / initial surplus. Both
   percentage calculations return zero when their denominator is zero.
 - Allocations list actual recommended shipments in priority order with
@@ -231,6 +237,87 @@ constraints. These recommendations do not confirm prices, orders or sales.
   combined_gross_revenue, combined_transport_cost, combined_net_revenue
   and confirmed_sales=false. The service checks that harvest equals primary
   allocation plus buyer allocation plus final unallocated kg in integer units.
+
+### Harvest response field reference
+
+HTTP 200 returns one object without a wrapper. It includes every top-level
+key below, even for empty rankings. Numeric fields are finite JSON numbers.
+Use kg, INR, km, hours and days as indicated by the field names. Keep full
+precision until display. For balance checks in JavaScript sum integer units
+using `Math.round(kg * 10000)` per shipment. Never add fixed to greedy.
+
+- `status` is the primary status string from the result table above.
+  `synthetic_data` is true and `warnings` is a string array.
+  `harvest` echoes the five required fields and adds `crop_name` (string).
+  `unallocated_kg` is the numeric primary balance. `surplus_input` has
+  the same fields as `harvest` with `unallocated_kg` replacing `harvest_kg`.
+- `market_inputs` maps each selected ID to an object with strings
+  `market_id`, `market_name`, `district`, numeric `daily_capacity_kg`,
+  `remaining_capacity_kg`, `demand_already_met_kg`, `existing_capacity_usage_kg`
+  and nullable numbers `price_per_kg`, `arrivals_kg`, `predicted_demand_kg`,
+  `remaining_demand_kg`. Missing estimates are null, never zero-filled.
+  `source` is `historical_synthetic`, `user` or `unavailable`. `sample_count`
+  is an integer. `fallback_level` is 1–5 and `scope` is respectively
+  `crop_market_season`, `crop_market`, `crop_district_season`, `crop_district`
+  or `crop`. Both are null without historical estimates. `sources` maps
+  the four override names in the request example to their individual
+  source strings, including `assumed_zero` for omitted commitments.
+- `ranked_markets` is an ordered array of objects with strings `market_id`,
+  `market_name`, `district`, `crop_id` and numbers `ranking_score`,
+  `distance_km`, `average_speed_kmph`, `travel_time_hours`, `freshness_score`,
+  `cost_per_kg_per_km`, `unit_transport_cost`, `price_per_kg`, `net_price_per_kg`,
+  `demand_kg`, `capacity_kg`, `effective_capacity_kg`. Demand and capacity
+  here are remaining amounts. `excluded_markets` is an array of objects
+  with string `market_id`, string array `reasons` and either `missing`
+  (string array of unavailable input names) or numeric `distance_km`,
+  `travel_time_hours`, `net_price_per_kg`.
+- `greedy` and `fixed` are objects with `strategy` (matching key string),
+  numbers `harvest_kg`, `total_allocated_kg`, `unallocated_kg`,
+  `total_gross_revenue`, `total_transport_cost`, `total_net_revenue`
+  and `allocations` (array of objects with string `market_id`, `market_name`
+  and numeric `allocated_kg`, `demand_kg`, `capacity_kg`, `gross_revenue`,
+  `transport_cost`, `net_revenue`). Join routes by ID. `comparison` contains
+  signed numbers `allocated_kg_diff`, `unallocated_surplus_diff`,
+  `gross_revenue_diff`, `transport_cost_diff`, `net_revenue_diff`.
+- `surplus` and `combined_summary` are objects with the fields listed in
+  Additional result fields above. All scalar amounts, counts, percentages
+  and scores are numbers. `status` and `spoilage_risk` are strings.
+  `ranked_buyers` and `allocations` are ordered arrays of buyer objects.
+  Identity fields `buyer_id`, `buyer_name`, `buyer_type`, `district` are
+  strings. Other buyer fields are numeric. Ranked rows omit `allocated_kg`,
+  `gross_revenue`, `transport_cost` and `net_revenue`. `excluded_buyers`
+  contains identity objects with `reasons` (string array) and may include
+  ranking metrics for shipments rejected after rounding.
+- `surplus.assumptions` contains numeric `high_risk_days`, `medium_risk_days`,
+  `limitations` (string array), `confirmed_sales` (false) and `transport`
+  (null without surplus, otherwise an object with numeric `cost_per_kg_per_km`
+  and `average_speed_kmph`, plus strings `cost_per_kg_per_km_source` and
+  `average_speed_kmph_source`, both `market_profile_median` via HTTP).
+  `combined_summary.confirmed_sales` is also false.
+
+Example HTTP 200 excerpt for the README request with all markets:
+
+```json
+{
+  "status": "partial",
+  "synthetic_data": true,
+  "combined_summary": {
+    "harvest_kg": 300000, "primary_allocated_kg": 284806.7361,
+    "initial_surplus_kg": 15193.2639, "buyer_allocated_kg": 15193.2639,
+    "final_unallocated_kg": 0, "combined_gross_revenue": 9253418.1118,
+    "combined_transport_cost": 595518.6387, "combined_net_revenue": 8657899.4731,
+    "confirmed_sales": false
+  }
+}
+```
+
+Here `surplus.status` is `recovered`. Use `combined_summary.final_unallocated_kg`
+to display the final balance even when the primary status is `partial`.
+No eligible destinations or no earlier observations still return 200.
+Failures return one string field `error`, e.g. `{"error":"Unknown crop_id."}`.
+Handle 400 for malformed JSON or invalid inputs, 415 for non-JSON content,
+503 for unusable required data or model (buyers only when surplus exists)
+and 500 for unexpected failures. No recommendation is returned on errors.
 
 ## Local API
 

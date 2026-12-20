@@ -4,7 +4,8 @@ Farm2Market aims to help farmers allocate harvests across markets and reduce
 surplus. The React dashboard connects to Flask for catalogues and demand
 estimates. Model B excludes price from demand estimation. The Python backend
 can also recommend primary markets and alternative buyers for surplus.
-Those recommendations have no HTTP endpoint or frontend integration yet.
+The Flask API exposes these recommendations at `POST /api/analyze-harvest`.
+Dashboard integration is pending.
 
 **Data disclosure** — The five [submitted datasets](data/README.md) are
 synthetic. Their simulation assumptions and limitations are documented there.
@@ -64,7 +65,26 @@ Price remains required for API compatibility and future revenue calculations.
 
 ## Simulate harvest and surplus allocation
 
-With the saved Model B present, run the following in Python from the repository root.
+With the saved Model B present and Flask running as described below, try
+this request from a second PowerShell terminal. Restart an older Flask
+process first if it was started before the route was added.
+
+```powershell
+$body = @{
+    crop_id = "C001"
+    harvest_kg = 300000
+    harvest_date = "2026-10-05"
+    remaining_shelf_life_days = 3
+    farm = @{ district = "Kolar"; latitude = 13.1367; longitude = 78.1292 }
+} | ConvertTo-Json
+$result = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5002/api/analyze-harvest" -ContentType "application/json" -Body $body
+$result.combined_summary
+$result.surplus.ranked_buyers
+```
+
+See the [HTTP contract](docs/data_contract.md#harvest-analysis-service)
+for optional market inputs, response fields and errors. For direct Python
+use, run the following from the repository root.
 
 ```python
 from backend.services.harvest_service import analyze_harvest

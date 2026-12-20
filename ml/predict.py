@@ -40,7 +40,10 @@ def predict_batch(records, model_path=MODEL_PATH):
     inputs = validate_data(pd.DataFrame(records), training=False)
     pipeline = load_model(model_path)
     # Keep the price field in the public contract only.
-    predictions = np.asarray(pipeline.predict(inputs[DEMAND_INPUTS]), dtype=float)
+    try:
+        predictions = np.asarray(pipeline.predict(inputs[DEMAND_INPUTS]), dtype=float)
+    except Exception as exc:
+        raise ModelLoadError("Incompatible demand model") from exc
     if predictions.shape != (len(inputs),) or not np.isfinite(predictions).all() or (predictions < 0).any():
         raise ModelLoadError("Invalid demand model output")
     return predictions.tolist()

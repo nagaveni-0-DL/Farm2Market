@@ -1,6 +1,7 @@
 """Backend-only harvest and surplus recommendations. No inventory reservations."""
 
 from datetime import date
+from pathlib import Path
 
 from werkzeug.exceptions import ServiceUnavailable
 
@@ -15,6 +16,10 @@ from ml.preprocessing import DISTRICTS, SEASON_BY_MONTH
 from ml.train_model import MODEL_PATH
 
 COMMITMENTS = ("demand_already_met_kg", "existing_capacity_usage_kg")
+
+
+class InvalidHarvest(ValueError):
+    """Only request validation messages are safe to show to clients."""
 
 
 def _validate_request(request, crops, markets):
@@ -57,8 +62,8 @@ def _validate_request(request, crops, markets):
     return day, [markets[k] for k in ids], overrides
 
 
-def _market_inputs(crop_id, day, selected, overrides):
-    estimates = historical_inputs(crop_id, day, selected)
+def _market_inputs(crop_id, day, selected, overrides, data_dir):
+    estimates = historical_inputs(crop_id, day, selected, data_dir=data_dir)
     inputs = {}
     for market in selected:
         key = market["market_id"]
@@ -82,7 +87,7 @@ def _market_inputs(crop_id, day, selected, overrides):
     return inputs
 
 
-def _forecast(day, crop, inputs):
+def _forecast(day, crop, inputs, model_path):
     records = []
     excluded = []
     for key, info in inputs.items():
@@ -97,9 +102,9 @@ def _forecast(day, crop, inputs):
     try:
         if not records:
             # Do not misrepresent a missing model as a valid empty analysis.
-            predict.load_model(MODEL_PATH)
+            predict.load_model(model_path)
             return [], excluded
-        predictions = predict.predict_batch(records, MODEL_PATH)
+        predictions = predict.predict_batch(records, model_path)
     except FileNotFoundError as exc:
         raise ServiceUnavailable("Demand model is missing.") from exc
     except predict.ModelLoadError as exc:
@@ -113,19 +118,25 @@ def _forecast(day, crop, inputs):
     return records, excluded
 
 
-def analyze_harvest(request, *, surplus_config=SurplusConfig()):
+def analyze_harvest(request, *, surplus_config=SurplusConfig(), data_dir=None, model_path=None):
     """Return both primary strategies and buyer recommendations for the greedy balance."""
-    crops = {row["crop_id"]: row for row in data_service.read_catalogue(data_service.DATA_DIR, "crops")}
-    markets = {row["market_id"]: row for row in data_service.read_catalogue(data_service.DATA_DIR, "markets")}
+    directory = Path(data_dir or data_service.DATA_DIR)
+    crops = {row["crop_id"]: row for row in data_service.read_catalogue(directory, "crops")}
+    markets = {row["market_id"]: row for row in data_service.read_catalogue(directory, "markets")}
     if not crops or not markets:
         raise ServiceUnavailable("Crop or market catalogue is empty.")
-    day, selected, overrides = _validate_request(request, crops, markets)
+    try:
+        day, selected, overrides = _validate_request(request, crops, markets)
+    except ValueError as exc:
+        raise InvalidHarvest(str(exc)) from exc
+    except OverflowError as exc:
+        raise InvalidHarvest("Numeric input is out of range.") from exc
     crop = crops[request["crop_id"]]
     farm = request["farm"]
     life = request["remaining_shelf_life_days"]
-    profiles = data_service.load_transport(markets, [m["market_id"] for m in selected])
-    inputs = _market_inputs(crop["crop_id"], day, selected, overrides)
-    records, excluded = _forecast(day, crop, inputs)
+    profiles = data_service.load_transport(markets, [m["market_id"] for m in selected], data_dir=directory)
+    inputs = _market_inputs(crop["crop_id"], day, selected, overrides, directory)
+    records, excluded = _forecast(day, crop, inputs, model_path or MODEL_PATH)
     candidates = [dict(markets[r["market_id"]], capacity_kg=inputs[r["market_id"]]["remaining_capacity_kg"])
                   for r in records]
     ranked = []
@@ -152,7 +163,7 @@ def analyze_harvest(request, *, surplus_config=SurplusConfig()):
                    farm={k: farm[k] for k in ("latitude", "longitude", "district")},
                    remaining_shelf_life_days=life)
     handoff = dict(harvest, unallocated_kg=balance)
-    surplus = analyze_surplus(handoff, request["harvest_kg"], profiles, surplus_config)
+    surplus = analyze_surplus(handoff, request["harvest_kg"], profiles, surplus_config, data_dir=directory)
     return {
         "status": status, "synthetic_data": True, "warnings": warnings,
         "harvest": dict(harvest, harvest_kg=request["harvest_kg"]),
