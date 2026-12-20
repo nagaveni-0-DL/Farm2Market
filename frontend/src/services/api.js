@@ -1,4 +1,4 @@
-const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5002').replace(/\/+$/, '')
+export const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5002').replace(/\/+$/, '')
 
 const messages = {
   400: 'Check the submitted fields.',
@@ -48,4 +48,25 @@ export async function predict(payload) {
     throw new Error('The API did not return a valid synthetic estimate.')
   }
   return kg
+}
+
+export async function analyzeHarvest(payload, signal) {
+  const data = await request('analyze-harvest', {
+    method: 'POST', body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+  })
+  const summary = data.combined_summary
+  const arrays = [data.ranked_markets, data.excluded_markets, data.greedy?.allocations,
+    data.fixed?.allocations, data.surplus?.ranked_buyers, data.surplus?.allocations,
+    data.surplus?.excluded_buyers, data.warnings, data.surplus?.assumptions?.limitations]
+  if (!arrays.every(Array.isArray) || !data.market_inputs || data.synthetic_data !== true ||
+      summary?.confirmed_sales !== false || summary.harvest_kg !== payload.harvest_kg ||
+      data.harvest?.crop_id !== payload.crop_id || data.harvest.harvest_date !== payload.harvest_date ||
+      ![summary.primary_allocated_kg, summary.buyer_allocated_kg, summary.final_unallocated_kg,
+        summary.combined_net_revenue, summary.combined_transport_cost, summary.combined_gross_revenue,
+        summary.initial_surplus_kg].every(Number.isFinite)) {
+    throw new Error('Incomplete analysis. Check the API and try again.')
+  }
+  return data
 }

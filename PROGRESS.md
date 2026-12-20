@@ -1,15 +1,23 @@
 # Farm2Market progress
 
+## Current status
+
+Implementation through Phase 8C is complete in the working tree. Phase 9
+covers verification, repository hygiene and documentation. See the
+[setup guide](README.md#installation) for current instructions and
+[GitHub submission steps](#github-submission-steps) for outstanding work.
+Earlier sections record the behavior and test counts at each milestone.
+
 ## Phase 1 — Demand prediction
 
-## Completed
+### Completed
 
 - Added schema validation, calendar features and one-hot encoding.
 - Implemented Random Forest training, synthetic holdout metrics and Joblib
   persistence of the entire preprocessing and regression pipeline.
 - Added single-record inference in kilograms and temporary fixture tests.
 
-## Technical decisions
+### Technical decisions
 
 - Require string IDs. C001, C002 and C003 correspond to Tomato, Onion and
   Potato. Validate M001–M050 in groups of ten against Kolar, Bengaluru,
@@ -28,7 +36,7 @@
 - Report MAE and RMSE in kg and R² without units. R² is undefined when
   the holdout has no variation. Results describe synthetic data only.
 
-## Example prediction input
+### Example prediction input
 
 The prediction input uses the agreed market name and omits the training target.
 
@@ -41,7 +49,7 @@ The prediction input uses the agreed market name and omits the training target.
 }
 ```
 
-## Test results
+### Test results
 
 On 2026-12-19 the full suite passed with 32 tests and no warnings
 (31 ML cases and the existing Flask health test). Tests used in-memory
@@ -69,14 +77,7 @@ From the repository root in PowerShell, run
   Temporary catalogues and a temporary fitted pipeline were used.
   Flask listed all five API routes.
 
-Run from the repository root in PowerShell, using separate terminals.
-
-```powershell
-.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002
-.\.venv\Scripts\python.exe -I -m pytest -o pythonpath=. -q tests
-```
-
-## Finalized Phase 2 data contract
+### Finalized Phase 2 data contract
 
 - All four JSON files contain top-level arrays of objects. The crop API
   verifies C001 Tomato (7 days), C002 Onion (30 days) and C003 Potato
@@ -89,14 +90,14 @@ Run from the repository root in PowerShell, using separate terminals.
   Processing Unit.
 - Capacities are daily limits in kilograms. Prices are INR per kilogram.
   Transport rates are INR per kilogram per kilometre.
-- Phase 2 does not consume transport or buyer records. Their counts and
-  cross-file references remain to be checked when the datasets arrive.
+- Phase 2 specified the transport and buyer schemas. Phase 4A verified
+  record counts and cross-file references against the submitted datasets.
 
 ## Phase 3 — React dashboard
 
 - App provides responsive hash navigation and a status refresh button.
   Overview shows connectivity, crop and market catalogue availability and
-  model status. The API only exposes status for these resources.
+  model status.
 - Workspace uses shared Field and Choice controls. Harvest planner stores
   one saved harvest in sessionStorage for the current browser tab. Clear
   harvest removes it. Saving again replaces it. No allocation request is sent.
@@ -104,26 +105,13 @@ Run from the repository root in PowerShell, using separate terminals.
   from the selected date. Only the ten forecast fields go to POST /api/predict.
   Farm coordinates, harvest quantity and the target stay out of the payload.
   Estimates require a successful synthetic response.
-- Details contains About and four pending views for allocation, transport,
-  surplus and alternative buyers. Charts await meaningful data.
+- Phase 3 introduced About and placeholders for allocation, transport,
+  surplus and alternative buyers. Phase 8 connected these views to analysis results.
 - The central API service reads VITE_API_BASE_URL with a default of
   http://127.0.0.1:5002. It uses GET /api/health, /api/crops, /api/markets
   and /api/model/status. See frontend/.env.example for overrides.
 - Installed lucide-react 1.94.0, @fontsource-variable/manrope 5.3.2 and
   development-only playwright-core 1.66.1 in frontend.
-
-Start from the repository root in separate PowerShell terminals.
-
-```powershell
-# Terminal 1
-.\.venv\Scripts\python.exe -m flask --app backend.app run --port 5002
-
-# Terminal 2
-Set-Location frontend
-npm.cmd run dev -- --port 5173 --strictPort
-```
-
-Open http://localhost:5173. Run npm.cmd ci in frontend first on a fresh checkout.
 
 ### Verification
 
@@ -134,8 +122,8 @@ Open http://localhost:5173. Run npm.cmd ci in frontend first on a fresh checkout
   checks at 320, 390, 820 and 1366 pixels. Checks covered offline and missing
   resources, planner validation and persistence, exact prediction fields,
   a successful synthetic estimate and HTTP 400, 415, 503 and 500.
-  Responses were intercepted in an isolated test browser. Live integration
-  with the final data and model remains pending.
+  Responses were intercepted in an isolated test browser. Phase 4B added
+  live verification with the trained model.
 
 ## Phase 4A — Dataset integration
 
@@ -213,7 +201,7 @@ with the following commands.
 ```
 
 The API validates all ten original fields. Model B receives nine, excluding
-price. The dashboard explains price is reserved for future revenue use.
+price. Harvest analysis uses price for revenue estimates.
 Flask returned 200 and available=true. Chrome loaded 3 crops and 50 markets,
 showed Ready, and rendered a synthetic 5,956.377 kg estimate for C001 at
 M001 on 2026-10-05 with arrivals of 7,200 kg at both ₹30 and ₹50 per kg.
@@ -221,10 +209,7 @@ The Flask test client returned 8,075.681 kg for C002 at M011 on 2026-07-15
 with arrivals of 8,000 kg and ₹34/kg.
 
 All 65 Python tests, frontend lint, 3 Node tests, Vite build, isolated
-browser checks and live integration passed. To repeat the live check,
-run Flask on port 5002 with the trained artifact, build the frontend,
-stop any dev server on 5173 and run `node tests/live.mjs` in frontend.
-It starts a temporary preview and uses installed Chrome.
+browser checks and live integration passed. See [current verification instructions](README.md#verify-the-setup).
 
 ## Phase 5A — Market allocation review
 
@@ -256,11 +241,9 @@ The original implementation and tests were preserved. See the
   expected failures and no skips in 17.25 seconds. Eleven new checks passed.
   Independent rounding can overallocate in both strategies. A 2 kg equal
   split reported 2.0001 kg. The deployed model checksum was unchanged.
-- Phase 5B needs an adapter from planner to one forecast per market, then
-  ranking, allocation and a surplus handoff. Agree remaining demand and
-  shared capacity accounting, loss and expiry rules, and quantity precision
-  first. Existing arrivals do not automatically reduce either limit, and
-  expired markets can receive allocations. No unified endpoint was added.
+- The review identified remaining-demand accounting, shared capacity,
+  expiry, precision and the surplus handoff as integration tasks. Phase 5B
+  addressed them and Phase 7 exposed the unified endpoint.
 
 ## Phase 5B — Backend harvest analysis
 
@@ -350,9 +333,7 @@ zero skipped). Coverage includes overrides, invalid input, missing or invalid
 resources, sanitized errors, existing routes, CORS, shipment totals and revenue.
 
 Live HTTP checks used the Phase 6 C001 Kolar farm (13.1367, 78.1292),
-2026-10-05, three days left and all markets with automatic inputs. The
-existing listener at 127.0.0.1:5002 returned 404. A separate Flask instance
-on 127.0.0.2:5002 served the updated code and was stopped after testing.
+2026-10-05, three days left and all markets with automatic inputs.
 Every parsed response equalled the full direct service result. Final-run
 local round trips include reading the body and are individual observations.
 
@@ -365,7 +346,110 @@ local round trips include reading the body and are individual observations.
 These are synthetic recommendations. Prices, route estimates and buyer
 availability are unconfirmed. Freight is the only deducted cost.
 
-## Pending work and dependencies
-- Restart the older local server before using the default URL. Phase 8
-  dashboard integration remains pending.
-  Real-world evaluation requires independent data.
+## Phase 8 — React dashboard integration
+
+Connected the planner to the unified API. Shared in-memory results now
+drive Overview, Market allocation, Transportation analysis, Surplus
+management and Alternative buyers. Edits invalidate results. Draft saving
+remains separate. Joined shipments by ID and excluded zero-quantity rows
+from delivery counts. Model performance imports the evaluation JSON and
+four SVGs during the build. No new dependencies or backend changes.
+
+See [startup, screenshots and live results](docs/dashboard.md). All 196
+backend/ML tests passed in 9.85 s. Frontend lint, seven unit tests, the
+production build and both Chrome suites passed. Isolated checks covered
+offline services, unavailable resources, invalid inputs, pending requests,
+duplicate prevention and retry. Live checks covered stale result removal,
+forecast regression, all nine views at 1366, 820, 390 and 320 pixels,
+and decoding the four evaluation plots.
+
+The three Phase 7 scenarios reproduced the same quantities and financial
+totals in React. Recovery was inapplicable, 100% and 73.789% respectively.
+An expired 10000 kg harvest had no eligible markets or buyers and zero
+revenue.
+
+## Phase 8B — Bilingual farmer dashboard
+
+Sell my crops suggests shelf life and supports district approximations,
+click-to-locate and advanced coordinates. The header remembers English or
+ಕನ್ನಡ locally. Both interfaces send canonical English identifiers. The
+summary, destination cards and leftover risk messages use the existing
+API results. Technical Insights retains the model evaluation in English.
+
+All 196 backend and ML tests and 8 frontend unit tests passed. Lint, the
+production build, isolated Chrome checks and live Flask checks passed.
+Both languages were checked across nine views at 1366, 820, 390 and 320 px.
+Chrome used an emulated location grant and simulated denial, timeout and
+unavailable errors. Physical GPS and screen readers remain untested.
+Kannada labels, risk descriptions and financial wording need native-speaker
+review. Rendering depends on installed Kannada fonts.
+
+[English summary](docs/screenshots/8b-overview-en.png) ·
+[ಕನ್ನಡ summary](docs/screenshots/8b-overview-kn.png) ·
+[Location sources, test results and gallery](docs/dashboard.md)
+
+## Phase 8C — Dashboard design
+
+The header marks the active language with a check. Crop choices are text-only.
+The summary separates crop weights from money and shows each destination
+group’s share of the harvest. Leftover percentages use the amount left after
+market allocation. Market and buyer cards emphasize suggested quantities
+and earnings after delivery. Technical Insights retains the saved evaluation
+and links to full-size charts.
+
+All 196 backend and ML tests and 8 frontend tests passed. Lint, the production
+build and both Chrome suites passed. The live suite compared four harvests
+with the Phase 8B quantities and financial totals, then replayed each request
+and compared the complete JSON responses. All four matched.
+
+Both languages passed the nine-view layout checks at 1366, 820, 390 and
+320 px. Keyboard checks covered crop selection, focus, location disclosure,
+language selection and closing the mobile menu. Selected contrast pairs
+were measured. Physical GPS, screen readers and native-language review
+remain outstanding. [Phase 8C gallery](docs/dashboard.md#phase-8c-screenshots)
+
+## Phase 9A — Repository audit
+
+The audit verified the published main and teammate branch tips were
+ancestors of the feature branch at the time of inspection. It checked
+dependency versions, startup, saved holdout metrics and the tracked inputs
+for model reproduction. Both Chrome suites passed, including four live
+harvest regressions with identical JSON on replay. The audit identified
+missing ignore rules, incomplete onboarding guidance and untracked
+dashboard files that need to be included in the submission.
+
+## Phase 9B — Repository hygiene and documentation
+
+Kept the application and datasets unchanged. Extended ignore coverage for
+local environment variants, keys, credentials, browser output and temporary
+files while retaining environment examples. Updated the root and
+[frontend guides](frontend/README.md) with setup, training, configuration
+and testing instructions.
+
+| Verification | Result |
+| --- | --- |
+| Backend and ML suite | 196 passed |
+| Dataset validator | 55,719 checks, zero issues |
+| Frontend unit tests | 8 passed |
+| Oxlint and production build | Passed |
+| Git ignore rules | 32 protected paths ignored, 147 eligible paths retained |
+| Documentation | 123 local references resolved, including all 48 screenshots |
+
+The browser results above belong to the Phase 9A audit. This cleanup did
+not retrain the deployed pipeline or regenerate the datasets. A separate
+clean installation, Linux and macOS execution, physical GPS, screen readers
+and native Kannada review remain unverified. Independent data is necessary
+to assess real-world demand, delivery times and buyer availability.
+
+## GitHub submission steps
+
+- [ ] Review and stage the full intended change set, including new source
+  files, tests, documentation and all referenced screenshots.
+- [ ] Inspect the staged diff and run `git diff --cached --check`. Confirm
+  that local configuration, dependencies, builds and trained models are absent.
+- [ ] Commit and push `feature/ml-backend` after approval.
+- [ ] Verify the published branch on a clean checkout using the
+  [installation](README.md#installation) and [test](README.md#verify-the-setup)
+  instructions.
+- [ ] Open a pull request into `main`, review the diff and checks, and
+  merge only after approval.
